@@ -24,6 +24,7 @@ window.MAKTAB = {
     [9, "9-guruh: Boshlang'ich sinflar fan guruhlari", 'bag', '^(arab|matem|ingliz)', [1, 4]] // yurt/sql/20-boshlangich-fan-guruhlari.sql
   ],
   davomatsiz_guruhlar: [3, 7, 8, 9],     // Matematika, Rus tili, 8-guruh fanlari, boshlang'ich fan guruhlari: davomat yo'q (18- va 20-SQL)
+  jadval: 'jadval.json',                // dars jadvali (Excel'dan: python3 yurt/jadval/jadval-yasash.py <fayl.xlsx>)
   guruh_nomi: 'toliq',                  // fan guruhlari ro'yxatda to'liq nomi bilan ko'rinadi (masalan, «6-7-sinflar Ingliz tili B1»)
 
   kirish: {
@@ -56,6 +57,7 @@ window.MAKTAB = {
     oqituvchi_reyting: true,  // O'qituvchilar reytingi
     infografika: true,        // Oylik infografika va tangalar
     kitoblar: false,          // Fan darsliklari (fayl yuklash)
+    jonli_dars: true,         // Jonli darslar: dars jadvali bo'yicha hozir qaysi dars (yurt/jadval.json, yurt/jadval/jadval-yasash.py)
     xodimlar: true            // Ota-ona parolini tiklash; xodimlar (buxgalter, kuzatuvchi, yordamchi admin) va ruxsatlar (platforma/modullar/xodimlar.js)
   }
 };

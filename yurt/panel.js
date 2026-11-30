@@ -8,7 +8,7 @@ Object.assign(IC,{bell:IC.bell||'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 
 const fN=v=>Number(v||0).toLocaleString('ru-RU').replace(/,/g,' '),isA=()=>!!ME&&ME.role=='admin';
 
 // ===== Chap menyu: yozuvli, to'q ko'k (telefonda — pastki menyu) =====
-const AMENU=[['baholash','Sinflar va baholash'],['kelmagan','Davomat'],['gap',"Baho qo'yilmaganlar"],['oqrey',"O'quvchilar reytingi"],['ulanish','Ota-onalar'],['oqit',"O'qituvchilar"],['oreyting',"O'qituvchilar reytingi"],['tolov',"To'lovlar"],['taom','Taomnoma'],['fikr','Xabarlar'],['parol','Parolni tiklash'],['xodim','Xodimlar va ruxsatlar'],['zaxira','Zaxira nusxa']];
+const AMENU=[['live','Jonli darslar'],['baholash','Sinflar va baholash'],['kelmagan','Davomat'],['gap',"Baho qo'yilmaganlar"],['oqrey',"O'quvchilar reytingi"],['ulanish','Ota-onalar'],['oqit',"O'qituvchilar"],['oreyting',"O'qituvchilar reytingi"],['tolov',"To'lovlar"],['taom','Taomnoma'],['fikr','Xabarlar'],['parol','Parolni tiklash'],['xodim','Xodimlar va ruxsatlar'],['zaxira','Zaxira nusxa']];
 function brand(){return `<div class="yp-brand"><img src="img/logo.png" alt=""><div><b>${esc(M.nomi||'')}</b><small>${esc(M.shior||'Bilim — kelajak kaliti')}</small></div></div>`}
 function promo(){return `<div class="yp-promo"><b>${esc(M.nomi||'')}</b><span>bilan maktabingiz yanada rivojlanadi!</span><i>${ic('rocket')}</i></div><div class="yp-copy">© ${new Date().getFullYear()} ${esc(M.nomi||'')}<br>Barcha huquqlar himoyalangan.</div>`}
 function paintSide(side){if(!ME){return}
@@ -106,9 +106,10 @@ adminPage=async function(tk,quiet){if(S.as||!ME||ME.role!='admin')return _ap(tk,
   ['school',fN(nCls),'Sinflar soni','#7048e8',`+ ${nGr} ta fan va repetitor guruhi`,''],
   ['calcheck',fN(td.k),'Bugun kelganlar','#f0a400',t.h<9&&!td.k?'davomat 9:00 gacha belgilanadi':`${pc(td.k,k.st)}% · kelmadi: ${td.y}`,spark(D,'#f0a400')]];
  const gl=(gaps||[]).filter(g=>g.done<g.n),gt={};gl.forEach(g=>{(gt[g.user_id]=gt[g.user_id]||{n:g.teacher,m:0,c:[]}).m+=g.n-g.done;gt[g.user_id].c.push(g.class_name)});const GT=Object.values(gt).sort((a,b)=>b.m-a.m);
- const QA=[['baholash','edit','Baholarni kiritish','#1a5cff'],['kelmagan','calcheck','Davomatni ko\'rish','#12a150'],['gap','userx',"Baho qo'yilmaganlar",'#e5484d'],['oqrey','trophy',"O'quvchilar reytingi",'#f0a400'],['tolov','card',"To'lovlar",'#d6336c'],['parol','key','Parolni tiklash','#e8590c'],['zaxira','down','Zaxira nusxani yuklab olish','#475569']].filter(x=>has(x[0]));
+ const QA=[['baholash','edit','Baholarni kiritish','#1a5cff'],['live','run','Jonli darslar','#16a34a'],['kelmagan','calcheck','Davomatni ko\'rish','#12a150'],['gap','userx',"Baho qo'yilmaganlar",'#e5484d'],['oqrey','trophy',"O'quvchilar reytingi",'#f0a400'],['tolov','card',"To'lovlar",'#d6336c'],['parol','key','Parolni tiklash','#e8590c'],['zaxira','down','Zaxira nusxani yuklab olish','#475569']].filter(x=>has(x[0]));
  $('view').innerHTML=`<div class="yp-row yp-r1">${hero}</div>
  <div class="yp-kpi">${kp.map(([i,v,l,c,s,sp])=>`<div class="yp-k" style="--k:${c}"><span class="yp-ki">${ic(i)}</span><div><span class="yp-kl">${l}</span><b>${v}</b><small>${esc(s)}</small></div>${sp}</div>`).join('')}</div>
+ ${typeof window.jonliMini=='function'?window.jonliMini():''}
  <div class="yp-row yp-r3">
   <section class="yp-c"><div class="yp-h">${ic('chart')}<b>Davomat dinamikasi</b><span class="mut">Oxirgi 30 kun · kelganlar soni</span></div>${D.some(x=>x.has)?lineSvg(D):`<div class="yp-emp">${ic('calcheck')}<b>Hali davomat belgilanmagan</b><span class="mut">Sinf rahbarlari davomatni belgilashi bilan grafik paydo bo'ladi.</span></div>`}</section>
   <section class="yp-c"><div class="yp-h">${ic('pie')}<b>Baholar bo'yicha tahlil</b><span class="mut">${MON[+t.d.slice(5,7)-1]} · fan baholari</span></div>${donut(G)}</section>

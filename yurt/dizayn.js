@@ -10,7 +10,7 @@ const tip=document.createElement('span');tip.className='ys-tip';document.body.ap
 function items(){if(!ME)return[];
  if(ME.role=='admin'){const L=ADM();return[['home','Bosh sahifa','data-ah="1"',S.ah&&!S.as]].concat(['baholash','kelmagan','ulanish','tolov','taom','oqit','sreyting','fikr','zaxira'].map(k=>L.find(x=>x[1]==k)).filter(Boolean).map(x=>[x[4],x[2],`data-as="${x[1]}"`,S.as==x[1]]))}
  if(ME.role=='parent'){const P=typeof PSEC=='object'?PSEC:{},need={tolov:'tolov',menu:'taomnoma',fikr:'fikr'};
-  return[['home','Bosh sahifa','class="pback"',!S.pv]].concat(['bugun','baho','krit','fan','tanga','tolov','menu','fikr'].filter(k=>P[k]&&(!need[k]||ON(need[k]))).map(k=>[P[k][0],P[k][2],`data-pv="${k}"`,S.pv==k]))}
+  return[['home','Bosh sahifa','class="pback"',!S.pv]].concat(['bugun','jadval','baho','krit','fan','tanga','tolov','menu','fikr'].filter(k=>P[k]&&(!need[k]||ON(need[k]))).map(k=>[P[k][0],P[k][2],`data-pv="${k}"`,S.pv==k]))}
  return[['home','Bosh sahifa','data-ys="top"',true]]}
 function paintSide(){if(!ME){side.innerHTML='';return}
  side.innerHTML=`<span class="ys-lg"><img src="img/logo.png" alt="${esc(M.nomi||'')}"></span>`+items().map(([i,t,a,on],j)=>`<button class="ys-nav${on?' on':''}${j>4?' x':''}" ${a} data-tip="${esc(t)}" aria-label="${esc(t)}">${ic(i)}</button>`).join('')+
