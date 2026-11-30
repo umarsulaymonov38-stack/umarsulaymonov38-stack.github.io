@@ -427,6 +427,33 @@ function bbStat(r){const b=r.filter(x=>x.src=='guruh'&&x.behavior!=null);if(!b.l
  const c=BB.map(([k,t])=>[k,t,b.filter(x=>x.beh_band==k)]),bad=c.reduce((q,x)=>q+x[2].length,0);
  return `<div class="card"><b>${ic('shield')}Tartib-intizom — fan guruhlarida</b><p class="mut">Baholangan <b>${b.length}</b> darsdan <b>${ok}</b> tasida tartib-intizom a'lo (5). O'rtacha: <b>${av}</b> / 5.</p>${bad?`<div class="bbs">${c.filter(x=>x[2].length).map(([k,t,L])=>`<div><b>${L.length} marta</b><span>${k}-band: ${esc(t)}</span><small class="mut">${esc([...new Set(L.map(x=>x.subject))].join(', '))}</small></div>`).join('')}</div>`:`<p class="okx" style="margin:0">✅ Tartib-intizom bo'yicha izoh yo'q — barakalla!</p>`}</div>`}
 
+// --- Sinf rahbari va admin: «Fan baholari» — sinf o'quvchilarining BARCHA fan, guruh va repetitor baholari ---
+// (fan o'qituvchilari asosiy sinfda qo'ygan baholar + Matematika, Ingliz tili, Arab tili, Rus tili, 8–9-sinf fanlari,
+//  boshlang'ich fan guruhlari va repetitorlardagi baholar — guruhdagi o'quvchi asosiy sinfdagi o'quvchiga bog'langan bo'lsa)
+const _sv=subjView,FG5=r=>[r.hw,r.activity,r.src=='guruh'?r.behavior:null,r.src=='rep'?null:r.grade].filter(v=>v!=null).map(Number),
+ fgAvg=L=>{const v=L.flatMap(FG5);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null},
+ fgLow=r=>r.att!==0&&FG5(r).some(v=>v<=2),fgCls=v=>v==null?'':v>=4.5?'ok':v<3?'bd':v<4?'md':'';
+subjView=async function(){const c=CL.find(x=>x.id==S.cls)||{};if(!canPh(c))return _sv.apply(this,arguments);
+ const oy=S.sgm=='oy',per=oy?mr(S.month):{a:S.date,b:S.date};
+ const[st,res]=await Promise.all([q(sb.from('students').select('id,slot,full_name').eq('class_id',S.cls).order('slot')),sb.rpc('class_grades',{p_class:S.cls,p_from:per.a,p_to:per.b}).then(r=>r,e=>({error:e}))]);
+ if(res.error){if(res.error.code=='PGRST202')return _sv.apply(this,arguments);throw res.error}
+ const ST=st.filter(x=>x.full_name.trim()),ids=new Set(ST.map(x=>String(x.id))),R=(res.data||[]).filter(r=>ids.has(String(r.student_id))&&r.day>=per.a&&r.day<=per.b);
+ const subs=[...new Set(R.map(r=>r.subject||'Fan'))].sort((a,b)=>a.localeCompare(b,'uz')),M={};R.forEach(r=>((M[r.student_id]=M[r.student_id]||{})[r.subject||'Fan']=(M[r.student_id]||{})[r.subject||'Fan']||[]).push(r));
+ const tOf=k=>{const t=R.find(r=>(r.subject||'Fan')==k&&r.teacher);return t?t.teacher:''},low=R.filter(fgLow),abs=R.filter(r=>+r.att===0&&r.att!==null&&!r.excused).length;
+ const pill=(l,v,b)=>v==null?'':`<span class="pgc${b?' pgb':''}${v<=2?' bd':v==5&&b?' ok':''}">${l} ${v}</span>`;
+ const cellDay=L=>L?L.map(r=>`<div class="fgd" title="${esc((r.teacher||'')+(r.class_name?' · '+r.class_name:''))}">${r.att!=null?attIc(r):''}${pill('UV',r.hw)}${pill('F',r.activity)}${r.src=='guruh'?pill('T',r.behavior):''}${r.src=='rep'?'':pill('B',r.grade,1)}${r.beh_band?`<small class="bbx">${esc(bbT(r.beh_band))}</small>`:''}</div>`).join(''):'<span class="mut">—</span>';
+ const cellMon=L=>{if(!L)return '<span class="mut">—</span>';const a=fgAvg(L),n=L.length,ab=L.filter(r=>+r.att===0&&r.att!==null&&!r.excused).length;return `<b class="fgv ${fgCls(a)}">${a??'—'}</b><small class="mut">${n} dars${ab?` · ❌${ab}`:''}</small>`};
+ const head=`<tr><th>№</th><th class="l">F.I.Sh</th>${subs.map(k=>`<th>${esc(k)}${tOf(k)?`<small class="fgt">${esc(tOf(k))}</small>`:''}</th>`).join('')}${oy?'<th>O\'rtacha</th>':''}</tr>`;
+ const rows=ST.map((x,i)=>{const m=M[x.id]||{},all=Object.values(m).flat(),a=fgAvg(all);return `<tr><td>${i+1}</td><td class="l">${esc(x.full_name)}</td>${subs.map(k=>`<td>${oy?cellMon(m[k]):cellDay(m[k])}</td>`).join('')}${oy?`<td class="tot"><b class="fgv ${fgCls(a)}">${a??'—'}</b></td>`:''}</tr>`}).join('');
+ const foot=oy&&subs.length?`<tr class="fgf"><td></td><td class="l"><b>Fan bo'yicha o'rtacha</b></td>${subs.map(k=>{const a=fgAvg(R.filter(r=>(r.subject||'Fan')==k));return `<td><b class="fgv ${fgCls(a)}">${a??'—'}</b></td>`}).join('')}<td><b class="fgv ${fgCls(fgAvg(R))}">${fgAvg(R)??'—'}</b></td></tr>`:'';
+ S.fgP={t:`Fan baholari — ${clsLbl(c)}, ${oy?MON[+S.month.slice(5)-1]+' '+S.month.slice(0,4):fd2(S.date)}`,h:`<table>${head}${rows}${foot}</table>`};
+ const bar=`<div class="top fgbar"><span class="fgm"><button class="tab ${oy?'':'on'}" data-sgm="kun">Kunlik</button><button class="tab ${oy?'on':''}" data-sgm="oy">Oylik</button></span>${oy?`<input type="month" id="mo" value="${S.month}">`:`<input type="date" id="dt" value="${S.date}">`}${subs.length?`<button class="tab" id="fgPdf">${ic('printer')}PDF</button>`:''}</div>`;
+ const sum=`<div class="fgs"><span><b>${R.length}</b> ta baho</span><span><b>${subs.length}</b> ta fan</span><span class="${low.length?'r':''}"><b>${low.length}</b> ta past baho (≤2)</span>${abs?`<span class="r"><b>${abs}</b> ta darsga kelmagan</span>`:''}</div>`;
+ const lowCard=low.length?`<div class="card"><b>${ic('shield')}Past baholar${oy?' — '+MON[+S.month.slice(5)-1]:''}</b><div class="wrap" style="margin-top:8px"><table style="min-width:0"><tr>${oy?'<th>Sana</th>':''}<th class="l">O'quvchi</th><th class="l">Fan</th><th>Baholar</th><th class="l">O'qituvchi</th></tr>${low.sort((a,b)=>String(b.day).localeCompare(String(a.day))).slice(0,60).map(r=>`<tr>${oy?`<td>${fd2(r.day)}</td>`:''}<td class="l">${esc((ST.find(x=>String(x.id)==String(r.student_id))||{}).full_name||'')}</td><td class="l">${esc(r.subject||'')}</td><td>${cellDay([r])}</td><td class="l">${esc(r.teacher||'')}</td></tr>`).join('')}</table></div></div>`:'';
+ return `<div class="card">${bar}<p class="mut" style="margin:8px 0 0">Bu sinf o'quvchilariga <b>barcha fan o'qituvchilari</b> qo'ygan baholar: sinfda va fan guruhlarida (Matematika, Ingliz tili, Arab tili, Rus tili va boshqalar), repetitorda. ${oy?"Oylik: har bir fan bo'yicha o'rtacha ball (5 ballik) va darslar soni.":'UV — uyga vazifa, F — faollik, T — tartib-intizom, B — baho. Katak ustiga borsangiz — o\'qituvchi va guruh.'}</p>${sum}
+ ${subs.length?`<div class="wrap fgw"><table>${head}${rows}${foot}</table></div>`:`<p class="mut">${oy?'Bu oyda':'Bu kunga'} fan o'qituvchilari hali baho qo'ymagan.</p>`}</div>${lowCard}`};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-sgm]');if(b){S.sgm=b.dataset.sgm;render();return}if(e.target.closest('#fgPdf')&&S.fgP)printDoc(S.fgP.t,`<h1>${esc(S.fgP.t)}</h1>`+S.fgP.h)});
+
 // --- Tugmalar ---
 document.addEventListener('click',e=>{if(e.target.closest('[data-t]'))S.yt=null},true);
 document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-dvc],.pmk,[data-yt]');if(!t||!ME)return;

@@ -202,3 +202,14 @@ body.obs #calc{display:none}
 .bbs>div{display:grid;gap:2px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,#e5484d 8%,var(--card));border-left:4px solid #e5484d}
 .bbs b{color:#c92a2a}
 .pgc.bd{border-color:#ffc9c9;background:#fff5f5;color:#c92a2a}
+
+/* Fan baholari (sinf rahbari va admin) */
+.fgbar{flex-wrap:wrap;gap:8px}.fgm{display:inline-flex;gap:6px}
+.fgs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.fgs span{padding:6px 12px;border-radius:999px;background:var(--zb);border:1px solid var(--ln);font-size:13px}
+.fgs span.r{background:color-mix(in srgb,#e5484d 9%,var(--card));border-color:#ffc9c9;color:#c92a2a}
+.fgw th{min-width:110px}.fgw th small.fgt{display:block;font-weight:500;color:var(--mut);font-size:10.5px;max-width:160px;margin:2px auto 0;white-space:normal}
+.fgd{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-items:center;padding:2px 0}.fgd+.fgd{border-top:1px dashed var(--ln)}
+.fgd .pgc{font-size:11px;padding:1px 5px}.fgd .bbx{flex-basis:100%;text-align:center}
+.fgv{display:inline-block;min-width:34px;padding:2px 6px;border-radius:8px;font-variant-numeric:tabular-nums}
+.fgv.ok{background:color-mix(in srgb,#12a150 14%,var(--card));color:#0f7a3a}.fgv.md{background:color-mix(in srgb,#f0a400 16%,var(--card));color:#9a6700}.fgv.bd{background:color-mix(in srgb,#e5484d 14%,var(--card));color:#c92a2a}
+.fgw td small{display:block;font-size:11px}.fgf td{border-top:2px solid var(--ln)}
