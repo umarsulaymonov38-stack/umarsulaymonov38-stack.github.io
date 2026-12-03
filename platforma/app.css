@@ -321,6 +321,11 @@ footer svg{width:40px;height:25px}
 .lvs i svg{display:block;width:100%;height:100%;animation:lsway calc(var(--d)/3) ease-in-out var(--w) infinite alternate}
 @keyframes lfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),220px) rotate(var(--r))}}
 @keyframes lsway{0%{transform:translateX(-12px) rotate(-25deg)}100%{transform:translateX(12px) rotate(25deg)}}
+.lvs.snow i{top:-16px;opacity:var(--o,.85);filter:drop-shadow(0 0 2px rgba(255,255,255,.55));animation-name:sfall}
+.lvs.snow i svg{animation-name:ssway;animation-timing-function:ease-in-out}
+.lvs.snow i b{display:block;width:60%;height:60%;margin:20%;border-radius:50%;background:currentColor;box-shadow:0 0 6px 1px rgba(255,255,255,.6)}
+@keyframes sfall{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--x),260px) rotate(var(--r))}}
+@keyframes ssway{0%{transform:translateX(-6px)}100%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.lvs{display:none}}
 .pals{display:grid;gap:8px;margin-bottom:14px}.pal{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .pal svg{flex:none;width:22px;height:22px}.pal.r{border-color:#f3c3b3;background:#fff4ef}.pal.r svg{color:var(--bad)}.pal.g{border-color:#bfe3c8;background:var(--ok2)}.pal.g svg{color:var(--ok)}

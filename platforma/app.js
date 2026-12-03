@@ -585,7 +585,13 @@ const PSEC={bugun:['clock','#2f9e44',"Bugungi davomat"],baho:['clip','#1c7ed6',"
  fan:['layers','#0c8599',"Fan baholari"],tanga:['award','#d4a017',"Tangalar"],oylar:['cal','#e8590c',"Oylik natijalar"],tolov:['card','#c2410c',"To'lovlar"],
  farzand:['users','#495057',"Farzandlarim"],menu:['food','#2b8a3e',"Taomnoma"],fikr:['msg','#1971c2',"Fikr-mulohaza"],bildirish:['bell','#f76707',"Bildirishnomalar"],kitob:['books','#5c7cfa',"Darsliklar"]};
 const LFS='<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.6 3.6 3-1.4-.8 4 3.7-.6-1.9 3.3 3.4 1.6-3.6 1.4 1.4 3.1-4-1L14 20h-1.2v2h-1.6v-2H10l-.8-4-4 1 1.4-3.1L3 12.5l3.4-1.6-1.9-3.3 3.7.6-.8-4 3 1.4z"/></svg>';
-function leaves(){const m=new Date().getMonth();if(m<8||m>10)return'';const C=['#f2b705','#f59f00','#e8590c','#d9480f','#fcc419','#c2410c'];let h='';
+// Fasl bezagi: kuzda (sentabr–noyabr) barglar, qishda (dekabr–fevral) qor parchalari tushadi
+const SNF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8 12 6l2.5-2.2M9.5 20.2 12 18l2.5 2.2M3 9.8l3.2.8-.6 3.2M21 14.2l-3.2-.8.6-3.2M3 14.2l3.2-.8-.6-3.2M21 9.8l-3.2.8.6 3.2" stroke-width="1.5"/></svg>';
+function leaves(){const m=+nowT().d.slice(5,7)-1;
+ if(m==11||m<=1){let h='';for(let i=0;i<28;i++){const l=(i*37+11)%100,s=7+(i*5)%12,d=7+(i*3)%8,w=-((i*1.37)%12),x=((i%2?1:-1)*(8+(i*11)%30)),r=(i%2?1:-1)*(60+(i*29)%160),o=(.55+((i*7)%5)/10).toFixed(2);
+   h+=`<i style="left:${l}%;--s:${s}px;--d:${d}s;--w:${w.toFixed(1)}s;--x:${x}px;--r:${r}deg;--o:${o};--c:${i%4?'#ffffff':'#d8ecff'}">${i%3?SNF:'<b></b>'}</i>`}
+  return`<div class="lvs snow" aria-hidden="true">${h}</div>`}
+ if(m<8||m>10)return'';const C=['#f2b705','#f59f00','#e8590c','#d9480f','#fcc419','#c2410c'];let h='';
  for(let i=0;i<16;i++){const l=(i*67+5)%100,s=16+(i*7)%14,d=7+(i*5)%6,w=-((i*1.7)%9),x=((i%2?1:-1)*(20+(i*13)%50)),r=(i%2?1:-1)*(180+(i*37)%240);
   h+=`<i style="left:${l}%;--s:${s}px;--d:${d}s;--w:${w.toFixed(1)}s;--x:${x}px;--r:${r}deg;--c:${C[i%C.length]}">${LFS}</i>`}
  return`<div class="lvs" aria-hidden="true">${h}</div>`}

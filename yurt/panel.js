@@ -29,7 +29,7 @@ watch();
 function topbar(){const h=document.querySelector('header .hin');if(!h||!ME)return;let t=h.querySelector('.yp-top');
  if(!t){h.insertAdjacentHTML('afterbegin','<div class="yp-top"></div>');t=h.querySelector('.yp-top')}
  const role=ME.role=='admin'?(ME._a2?'Yordamchi admin':ME._obs?'Kuzatuvchi':'Administrator'):ME._bux?'Buxgalter':ME.role=='teacher'?"O'qituvchi":ME.role=='parent'?'Ota-ona':'',nm=ME.full_name||role,ini=String(nm).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
- t.innerHTML=(isA()?`<label class="yp-q">${ic('search')}<input id="ypq" placeholder="Qidiruv… (sinf, bo'lim)" autocomplete="off"><kbd>Ctrl K</kbd><div class="yp-res" id="ypr"></div></label>`:'<span class="yp-q yp-q0"></span>')+
+ t.innerHTML=(isA()?`<label class="yp-q">${ic('search')}<input id="ypq" placeholder="Qidiruv… (sinf, bo'lim)" autocomplete="off"><kbd>Ctrl K</kbd><div class="yp-res" id="ypr"></div></label>`:'<span class="yp-q yp-q0"></span>')+(typeof window.accBtn=='function'?window.accBtn():'')+
   (isA()?`<button class="yp-bell" data-as="kelmagan" title="Bugungi xabarnomalar">${ic('bell')}${S.ypN?`<em>${S.ypN}</em>`:''}</button>`:'')+
   (M.portal?`<a class="yp-sch" href="${esc(M.portal)}" title="Maktabni almashtirish">${ic('school')}<b>${esc(M.nomi||'')}</b>${ic('chev')}</a>`:'')+
   `<div class="yp-me"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span></div>`}

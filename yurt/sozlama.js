@@ -57,6 +57,7 @@ window.MAKTAB = {
     oqituvchi_reyting: true,  // O'qituvchilar reytingi
     infografika: true,        // Oylik infografika va tangalar
     kitoblar: false,          // Fan darsliklari (fayl yuklash)
+    akkauntlar: true,         // Bitta qurilmada o'qituvchi va ota-ona profillari (farzandi shu maktabda o'qiydigan ustozlar uchun)
     jonli_dars: true,         // Jonli darslar: dars jadvali bo'yicha hozir qaysi dars (yurt/jadval.json, yurt/jadval/jadval-yasash.py)
     xodimlar: true            // Ota-ona parolini tiklash; xodimlar (buxgalter, kuzatuvchi, yordamchi admin) va ruxsatlar (platforma/modullar/xodimlar.js)
   }
