@@ -32,7 +32,15 @@ function topbar(){const h=document.querySelector('header .hin');if(!h||!ME)retur
  t.innerHTML=(isA()?`<label class="yp-q">${ic('search')}<input id="ypq" placeholder="Qidiruv… (sinf, bo'lim)" autocomplete="off"><kbd>Ctrl K</kbd><div class="yp-res" id="ypr"></div></label>`:'<span class="yp-q yp-q0"></span>')+(typeof window.accBtn=='function'?window.accBtn():'')+
   (isA()?`<button class="yp-bell" data-as="kelmagan" title="Bugungi xabarnomalar">${ic('bell')}${S.ypN?`<em>${S.ypN}</em>`:''}</button>`:'')+
   (M.portal?`<a class="yp-sch" href="${esc(M.portal)}" title="Maktabni almashtirish">${ic('school')}<b>${esc(M.nomi||'')}</b>${ic('chev')}</a>`:'')+
-  `<div class="yp-me"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span></div>`}
+  `<div class="yp-mw"><button class="yp-me" data-ypme aria-haspopup="true" aria-expanded="false" title="Profil va chiqish"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span>${ic('chev')}</button>
+   <div class="yp-mm" role="menu"><div class="yp-mh"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span></div>
+   <button class="yp-mo" data-ypout role="menuitem">${ic('logout')}Ilovadan chiqish</button></div></div>`}
+// Profil menyusi: ism-belgini bosganda — «Ilovadan chiqish» (telefonda ham doim ko'rinadi)
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ypme]'),w=document.querySelector('.yp-mw');
+ if(b){const on=!w.classList.contains('on');w.classList.toggle('on',on);b.setAttribute('aria-expanded',on);return}
+ if(e.target.closest('[data-ypout]')){if(w)w.classList.remove('on');if(confirm('Ilovadan chiqasizmi?')){const o=$('out');if(o)o.click();else if(typeof signOut=='function')signOut()}return}
+ if(w&&!e.target.closest('.yp-mm'))w.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){const w=document.querySelector('.yp-mw');if(w)w.classList.remove('on')}});
 document.addEventListener('input',e=>{if(e.target.id!='ypq')return;const v=e.target.value.trim().toLowerCase(),r=$('ypr');if(!r)return;if(!v){r.classList.remove('on');return}
  const A=ADM().filter(x=>(x[2]+' '+x[3]).toLowerCase().includes(v)).slice(0,6),C=CL.filter(c=>clsLbl(c).toLowerCase().includes(v)).sort(clsCmp).slice(0,8);
  r.innerHTML=A.map(x=>`<button data-as="${x[1]}">${ic(x[4])}${esc(x[2])}<small>bo'lim</small></button>`).join('')+C.map(c=>`<button class="chip" data-c="${c.id}">${ic('school')}${esc(clsLbl(c))}<small>${c.kind=='rep'?'repetitor':c.grp||c.subject?'guruh':'sinf'}</small></button>`).join('')||'<p>Hech narsa topilmadi</p>';r.classList.add('on')});
