@@ -24,10 +24,10 @@ const el=document.createElement('div');el.className='yo';el.setAttribute('role',
 const head=(t,s)=>`<div class="yo-h"><img src="img/icon-192.png" alt=""><div><b>${t}</b><small>${s}</small></div><button class="yo-x" aria-label="Yopish">×</button></div>`;
 const url=location.href.split('#')[0];
 function show(){let h,ar=false;
- if(AND&&IP)h=head("Yurt School ilovasini o'rnating","Telefon ekraningizda belgi paydo bo'ladi — keyingi safar bir bosishda ochasiz")+`<button class="yo-b" data-yo="ornat">📲 Ilovani o'rnatish</button>`;
+ if(AND&&IP)h=head(((window.MAKTAB||{}).qisqa||"Yurt School")+" ilovasini o'rnating","Telefon ekraningizda belgi paydo bo'ladi — keyingi safar bir bosishda ochasiz")+`<button class="yo-b" data-yo="ornat">📲 Ilovani o'rnatish</button>`;
  else if(AND&&INAPP)h=head("Chrome brauzerida oching","Ilovani o'rnatish va bildirishnomalar uchun platformani Chrome'da oching")+
   `<a class="yo-b" href="intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url)};end">🌐 Chrome'da ochish</a><p class="yo-s">Tugma ishlamasa: yuqoridagi <b>⋮</b> ni bosing → <b>«Chrome'da ochish» / «Открыть в Chrome»</b>.</p>`;
- else if(AND)h=head("Yurt School ilovasini o'rnating","Chrome'ning o'ng yuqorisidagi menyu orqali")+`<p class="yo-s">Yuqoridagi <b>⋮</b> → <b>«Ilovani o'rnatish»</b> yoki <b>«Bosh ekranga qo'shish»</b> (Установить приложение / Добавить на гл. экран).</p>`;
+ else if(AND)h=head(((window.MAKTAB||{}).qisqa||"Yurt School")+" ilovasini o'rnating","Chrome'ning o'ng yuqorisidagi menyu orqali")+`<p class="yo-s">Yuqoridagi <b>⋮</b> → <b>«Ilovani o'rnatish»</b> yoki <b>«Bosh ekranga qo'shish»</b> (Установить приложение / Добавить на гл. экран).</p>`;
  else if(INAPP||IOS_BOSHQA)h=head("Safari'da oching","iPhone'da ilovani faqat Safari orqali o'rnatish mumkin")+`<p class="yo-s">Yuqoridagi yoki pastdagi <b>•••</b> belgisini bosing → <b>«Safari'da ochish» / «Открыть в Safari»</b>.</p><button class="yo-b" data-yo="nusxa">📋 Havolani nusxalash</button>`;
  else{ar=true;h=head("Ilovani bosh ekranga qo'shing","Bildirishnomalar faqat shunda ishlaydi")+`<p class="yo-s">1) Pastdagi <b>«Ulashish» ⬆️</b> tugmasini bosing<br>2) <b>«На экран «Домой»»</b> (Bosh ekranga) ni tanlang<br>3) <b>«Добавить»</b> ni bosing</p>`}
  el.innerHTML=h;if(!el.isConnected)document.body.append(el);

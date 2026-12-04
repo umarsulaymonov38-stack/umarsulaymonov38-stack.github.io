@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a5cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Yurt School 2">
+<title>Yurt School 2 — Boshqaruv platformasi</title>
+<link rel="preload" as="image" href="img/kirish.jpg">
+<link rel="preconnect" href="https://jeslhjthxuobwswcqmth.supabase.co" crossorigin><link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../platforma/app.css">
+<!-- Yurt School 2: ko'rinish va kod Yurt School bilan umumiy (../yurt/), sozlama va baza — alohida (sozlama.js).
+     Yurt School ko'rinishi (my.gov.uz uslubida): ranglar, chap menyu, admin bosh sahifasi -->
+<link rel="stylesheet" href="../yurt/dizayn.css">
+<!-- Boshqaruv paneli: yozuvli chap menyu, yuqori panel, grafiklar -->
+<link rel="stylesheet" href="../yurt/panel.css">
+<script src="sozlama.js"></script>
+</head><body>
+<header><div class="hin"><img class="logo" alt="Yurt School 2 logotipi" src="img/logo.png">
+<div class="ttl"><h1>Yurt School 2</h1><p>Boshqaruv platformasi</p></div><div id="clk" class="clk"></div><button class="tab" id="inst" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 7v7m-3-3 3 3 3-3M10 18h4"/></svg>Ilovani o'rnatish</button><button class="tab" id="out" style="display:none"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>Chiqish</button></div></header>
+<main><aside id="side"></aside><div class="mc"><div class="chips" id="chips"></div><div id="msg" class="mut"></div><div id="view"><div class="ld"><i class="spin"></i>Yuklanmoqda…</div></div></div></main>
+<footer>© Yurt School 2 · Barchaning muvaffaqiyati uchun birga!</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+<script src="../platforma/app.js"></script>
+<script src="../platforma/modullar/baho-izoh.js"></script>
+<script src="../platforma/modullar/haftalik-yaxshilik.js"></script>
+<script src="../platforma/modullar/yuksalish-imkon.js"></script>
+<script src="../platforma/modullar/xodimlar.js"></script>
+<script src="../platforma/modullar/jonli-dars.js"></script>
+<script src="../platforma/modullar/akkauntlar.js"></script>
+<script src="../yurt/dizayn.js"></script>
+<script src="../yurt/panel.js"></script>
+<script src="../yurt/ornatish.js"></script>
+</body></html>
