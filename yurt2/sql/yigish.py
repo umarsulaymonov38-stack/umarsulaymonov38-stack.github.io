@@ -2,7 +2,7 @@
 """Yurt School 2: yangi (bo'sh) Supabase bazasi uchun BITTA o'rnatish faylini yig'adi -> yurt2/sql/00-ornatish.sql
 
 Ishlatish (repozitoriy ildizidan):  python3 yurt2/sql/yigish.py
-Ichiga platforma va Yurt School'ning barcha umumiy yangilanishlari kiradi (01–21).
+Ichiga platforma va Yurt School'ning barcha umumiy yangilanishlari kiradi (01–23, Yurt School sinflariga oid qismlarsiz).
 Yurt School'ning o'ziga tegishli ma'lumotlar (sinflar, o'quvchilar, guruhlar) KIRMAYDI —
 Yurt School 2 sinflari alohida faylda (01-sinflar.sql).
 """
@@ -56,7 +56,7 @@ b18 = oqi('yurt/sql/18-ibn-sino-va-guruhlar.sql')
 qosh("yurt/sql/18 — o'quvchilar reytingi va davomatsiz guruhlar (Yurt School sinflari qismi kirmaydi)",
      bolim(b18, "-- ---------- 3) Maktab bo'yicha o'quvchilar reytingi", '-- Natija'))
 
-for f in ['19-parol-va-xodimlar.sql', '20-boshlangich-fan-guruhlari.sql', '21-ustoz-farzandlari.sql']:
+for f in ['19-parol-va-xodimlar.sql', '20-boshlangich-fan-guruhlari.sql', '21-ustoz-farzandlari.sql', '23-sport-yoq-1-sinf.sql']:
     qosh('yurt/sql/' + f, oqi('yurt/sql/' + f))
 
 BOSH = """-- =====================================================================================

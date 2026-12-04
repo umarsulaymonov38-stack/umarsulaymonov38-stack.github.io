@@ -1,18 +1,13 @@
 -- =====================================================================================
--- Yurt School: 22-yangilanish — 7-guruh (Rus tili) guruhlariga o'quvchilarni ko'chirish
---  1) Har bir Rus tili guruhi o'z asosiy sinfiga bog'lanadi:
---       1–4-sinflar: «1-sinf Rus tili Fitratiy» ← 1-Fitratiy va h.k. (avvalgidek);
---       5-sinf: «5-sinf Rus tili» → «5-sinf Rus tili Marg'inoniy» ← 5-Marg'inoniy,
---               yangi guruh «5-sinf Rus tili Ibn Sino» ← 5-Ibn Sino;
---       6–9-sinflar: «6-sinf Rus tili» ← 6-Avloniy, «7-sinf Rus tili» ← 7-Marg'inoniy,
---                    «8-sinf Rus tili» ← 8-Behbudiy, «9-sinf Rus tili» ← 9-Qodiriy.
---  2) Asosiy sinf o'quvchilarining ism-familiyasi guruhlarga KO'CHIRILADI va asosiy sinfdagi farzand bilan
+-- Yurt School: 22-yangilanish — 6-, 7-, 8-, 9-sinf Rus tili guruhlariga o'quvchilarni ko'chirish
+--  1) «6-sinf Rus tili» ← 6-Avloniy, «7-sinf Rus tili» ← 7-Marg'inoniy, «8-sinf Rus tili» ← 8-Behbudiy,
+--     «9-sinf Rus tili» ← 9-Qodiriy: o'quvchilarning ism-familiyasi ko'chiriladi va asosiy sinfdagi farzand bilan
 --     bog'lanadi — Rus tili baholari ota-ona profilida, reytingda va sinf rahbarining «Fan baholari»da ko'rinadi.
 --     Guruhda shu ismli o'quvchi bo'lsa — qayta qo'shilmaydi, o'sha yozuv bog'lanadi (baholari saqlanadi).
---  3) Avtomatik moslash (20-yangilanishdagidek): asosiy sinfga yangi o'quvchi yozilsa, ismi o'zgarsa yoki o'chirilsa,
---     Rus tili guruhida ham o'zi o'zgaradi; boshqa sinfga o'tkazilsa — guruh yozuvi baholari bilan yangi sinf
---     guruhiga o'tadi.
---  Baholash o'zgarmaydi: Rus tili guruhlari davomatsiz (Uyga vazifa, Darsdagi faollik, Tartib-intizom).
+--  2) Avtomatik moslash: shu sinflarga yangi o'quvchi yozilsa, ismi o'zgarsa yoki o'chirilsa — Rus tili guruhida ham
+--     o'zi o'zgaradi. 1–5-sinf Rus tili guruhlariga tegilmaydi.
+--  (Ushbu faylning avvalgi varianti 5-sinf guruhini ikkiga ajratgan edi — u ishga tushirilgan bo'lsa, 5-sinf guruhi
+--   avvalgi holatiga qaytariladi: yangi ochilgan bo'sh «5-sinf Rus tili Ibn Sino» guruhi o'chiriladi.)
 --  Avval 20-boshlangich-fan-guruhlari.sql ishga tushgan bo'lishi kerak.
 -- yurt-school → SQL Editor → hammasini nusxalab → Run. Qayta ishga tushirish xavfsiz.
 -- =====================================================================================
@@ -24,38 +19,50 @@ language sql stable security definer set search_path = public as $$
                      from public.classes c where c.id = p_class), false)
 $$;
 
--- Platforma o'zi moslaydigan guruhlar: boshlang'ich fan guruhlari (Arab tili, Matematika, Ingliz tili) va Rus tili
+-- Platforma o'zi moslaydigan guruhlar: boshlang'ich fan guruhlari (Arab tili, Matematika, Ingliz tili)
+-- va 6–9-sinf Rus tili guruhlari
 create or replace function public.yurt_sync_subj(p_grade int, p_subject text) returns boolean
 language sql immutable as $$
   select (p_grade between 1 and 4 and p_subject in ('Arab tili', 'Matematika', 'Ingliz tili'))
-      or coalesce(p_subject, '') ~* '^rus'
+      or (p_grade between 6 and 9 and coalesce(p_subject, '') ~* '^rus')
 $$;
 
--- ---------- 1) Rus tili guruhlarini sinflarga bog'lash ----------
+-- ---------- 0) Avvalgi variant ishga tushirilgan bo'lsa — 5-sinf guruhini qaytarish ----------
+do $$
+declare g bigint;
+begin
+  -- yangi ochilgan «5-sinf Rus tili Ibn Sino»: bahosi va o'qituvchisi bo'lmasa — o'chiriladi
+  for g in select id from public.classes where kind = 'sinf' and grade = 5 and subject ~* '^rus' and grp = 'Ibn Sino' loop
+    if not exists (select 1 from public.daily_scores d join public.students s on s.id = d.student_id where s.class_id = g)
+       and not exists (select 1 from public.teacher_classes t where t.class_id = g) then
+      delete from public.student_links where gid in (select id::text from public.students where class_id = g);
+      delete from public.student_private where student_id in (select id from public.students where class_id = g);
+      delete from public.students where class_id = g;
+      delete from public.classes where id = g;
+    end if;
+  end loop;
+  -- «5-sinf Rus tili Marg'inoniy» → yana «5-sinf Rus tili» (Umumiy)
+  update public.classes set name = '5-sinf Rus tili', grp = 'Umumiy'
+   where kind = 'sinf' and grade = 5 and subject ~* '^rus' and grp = 'Marg''inoniy';
+end $$;
+
+-- ---------- 1) 6–9-sinf Rus tili guruhlarini sinflarga bog'lash ----------
 do $$
 declare m record; g bigint; short text;
 begin
   for m in select c.id, c.name, c.grade from public.classes c
-            where c.kind = 'sinf' and coalesce(c.grp, '') = '' and coalesce(c.subject, '') = '' and c.grade between 5 and 9
+            where c.kind = 'sinf' and coalesce(c.grp, '') = '' and coalesce(c.subject, '') = '' and c.grade between 6 and 9
             order by c.grade, c.id loop
     short := btrim(regexp_replace(m.name, '^\s*\d+\s*-\s*', ''));
     if exists (select 1 from public.classes where kind = 'sinf' and grade = m.grade and subject ~* '^rus' and grp = short) then
       continue;                                                    -- allaqachon bog'langan
     end if;
-    -- sinf raqami bo'yicha «Umumiy» guruh hali hech kimga bog'lanmagan bo'lsa — shu sinfga beriladi
     select id into g from public.classes
      where kind = 'sinf' and grade = m.grade and subject ~* '^rus' and grp = 'Umumiy' order by id limit 1;
     if g is not null then
-      update public.classes set grp = short,
-             name = case when (select count(*) from public.classes x where x.kind = 'sinf' and coalesce(x.grp, '') = ''
-                                  and coalesce(x.subject, '') = '' and x.grade = m.grade) > 1
-                         then m.grade || '-sinf Rus tili ' || short else name end
-       where id = g;
+      update public.classes set grp = short where id = g;         -- nomi o'zgarmaydi: «6-sinf Rus tili» va h.k.
     else
-      -- shu sinf uchun Rus tili guruhi yo'q (masalan, 5-Ibn Sino) — yangisi ochiladi
-      g := (select coalesce(max(id), 0) + 1 from public.classes);
-      insert into public.classes (id, name, kind, grade, grp, subject)
-      values (g, m.grade || '-sinf Rus tili ' || short, 'sinf', m.grade, short, 'Rus tili');
+      raise notice '% uchun Rus tili guruhi topilmadi', m.name;
     end if;
   end loop;
 end $$;
@@ -142,12 +149,12 @@ drop trigger if exists yurt_bosh_sync on public.students;
 create trigger yurt_bosh_sync after insert or update of full_name, class_id on public.students
   for each row execute function public.yurt_bosh_trg();
 
--- ---------- 3) Hozirgi o'quvchilarni ko'chirish (bor bo'lganlari qayta qo'shilmaydi) ----------
+-- ---------- 3) 6–9-sinf o'quvchilarini ko'chirish (bor bo'lganlari qayta qo'shilmaydi) ----------
 do $$
 declare r record; n int := 0;
 begin
   for r in select s.id from public.students s join public.classes c on c.id = s.class_id
-            where c.kind = 'sinf' and coalesce(c.grp, '') = '' and coalesce(c.subject, '') = '' and c.grade is not null
+            where c.kind = 'sinf' and coalesce(c.grp, '') = '' and coalesce(c.subject, '') = '' and c.grade between 6 and 9
               and btrim(s.full_name) <> '' order by c.grade, c.id, s.slot loop
     perform public.yurt_bosh_sync_one(r.id::text); n := n + 1;
   end loop;
@@ -156,7 +163,7 @@ end $$;
 
 notify pgrst, 'reload schema';
 
--- Natija: har bir sinf va uning Rus tili guruhi
+-- Natija: 6–9-sinflar va ularning Rus tili guruhlari
 select m.name as "Asosiy sinf",
        (select count(*) from public.students s where s.class_id = m.id and btrim(s.full_name) <> '') as "Sinfda",
        g.name as "Rus tili guruhi",
@@ -164,5 +171,5 @@ select m.name as "Asosiy sinf",
   from public.classes m
   left join public.classes g on g.kind = 'sinf' and g.grade = m.grade and g.subject ~* '^rus'
    and g.grp = btrim(regexp_replace(m.name, '^\s*\d+\s*-\s*', ''))
- where public.yurt_main(m.id)
+ where public.yurt_main(m.id) and m.grade between 6 and 9
  order by m.grade, m.id;
