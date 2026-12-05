@@ -25,6 +25,7 @@ create or replace function public.yurt_sync_subj(p_grade int, p_subject text) re
 language sql immutable as $$
   select (p_grade between 1 and 4 and p_subject in ('Arab tili', 'Matematika', 'Ingliz tili'))
       or (p_grade between 6 and 9 and coalesce(p_subject, '') ~* '^rus')
+      or (p_grade = 5 and coalesce(p_subject, '') ~* '^ona tili')
 $$;
 
 -- ---------- 0) Avvalgi variant ishga tushirilgan bo'lsa — 5-sinf guruhini qaytarish ----------
@@ -72,9 +73,9 @@ create or replace function public.yurt_bosh_groups(p_class bigint)
 returns table (gid bigint, subject text)
 language sql stable security definer set search_path = public as $$
   select g.id::bigint, g.subject::text from public.classes m
-    join public.classes g on g.kind = 'sinf' and g.grade = m.grade
-     and g.grp = btrim(regexp_replace(m.name, '^\s*\d+\s*-\s*', ''))
-     and public.yurt_sync_subj(g.grade, g.subject)
+    join public.classes g on g.kind = 'sinf' and g.grade = m.grade and public.yurt_sync_subj(g.grade, g.subject)
+     and (g.grp = btrim(regexp_replace(m.name, '^\s*\d+\s*-\s*', ''))
+          or (g.grade = 5 and g.grp = 'Umumiy' and g.subject ~* '^ona tili'))
    where m.id = p_class
 $$;
 
