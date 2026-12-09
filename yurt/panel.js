@@ -34,10 +34,12 @@ function topbar(){const h=document.querySelector('header .hin');if(!h||!ME)retur
   (M.portal?`<a class="yp-sch" href="${esc(M.portal)}" title="Maktabni almashtirish">${ic('school')}<b>${esc(M.nomi||'')}</b>${ic('chev')}</a>`:'')+
   `<div class="yp-mw"><button class="yp-me" data-ypme aria-haspopup="true" aria-expanded="false" title="Profil va chiqish"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span>${ic('chev')}</button>
    <div class="yp-mm" role="menu"><div class="yp-mh"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span></div>
+   ${(ME.role=='admin'||ME._bux)&&typeof window.myPw=='function'?`<button class="yp-mo yp-mpw" data-yppw role="menuitem">${ic('key')}Parolni o'zgartirish</button>`:''}
    <button class="yp-mo" data-ypout role="menuitem">${ic('logout')}Ilovadan chiqish</button></div></div>`}
 // Profil menyusi: ism-belgini bosganda — «Ilovadan chiqish» (telefonda ham doim ko'rinadi)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ypme]'),w=document.querySelector('.yp-mw');
  if(b){const on=!w.classList.contains('on');w.classList.toggle('on',on);b.setAttribute('aria-expanded',on);return}
+ if(e.target.closest('[data-yppw]')){if(w)w.classList.remove('on');window.myPw();return}
  if(e.target.closest('[data-ypout]')){if(w)w.classList.remove('on');if(confirm('Ilovadan chiqasizmi?')){const o=$('out');if(o)o.click();else if(typeof signOut=='function')signOut()}return}
  if(w&&!e.target.closest('.yp-mm'))w.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const w=document.querySelector('.yp-mw');if(w)w.classList.remove('on')}});

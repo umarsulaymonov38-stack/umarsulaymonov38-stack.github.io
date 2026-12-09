@@ -162,4 +162,28 @@ async function after(){if(!ME)return;const v=$('view');if(!v)return;
  const h=`<div class="card pw-tc"><b>${ic('key')}Parolni tiklash so'rovlari — ${L.length} ta</b><p class="mut" style="margin:4px 0 0">Sinfingizdagi ota-ona parolini unutgan. «Kod berish» ni bosing va kodni ota-onaga yuboring — u o'zi yangi parol qo'yadi.</p>${L.map(reqRow).join('')}</div>`;
  if(c)c.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('afterbegin',h)}
 const _r=render;render=function(){const p=_r.apply(this,arguments);Promise.resolve(p).then(()=>after().catch(()=>{}));return p};
+// ===== O'z parolini o'zgartirish (admin va xodimlar: profil menyusi → «Parolni o'zgartirish») =====
+// Joriy parol tekshiriladi (qayta kirish), so'ng yangi parol o'rnatiladi. Boshqa qurilmalardagi sessiyalar o'z holicha qoladi.
+window.myPw=function(){const m=modal(`<h3>${ic('key')}Parolni o'zgartirish</h3>
+  <p>${esc(ME&&ME.full_name||'')} — kirish uchun yangi parol. Kamida 8 belgi: harf va raqam aralash bo'lsin.</p>
+  <label for="mpo">Hozirgi parol</label><input class="fld" id="mpo" type="password" autocomplete="current-password">
+  <label for="mpn">Yangi parol</label><input class="fld" id="mpn" type="password" autocomplete="new-password">
+  <label for="mpr">Yangi parolni takrorlang</label><input class="fld" id="mpr" type="password" autocomplete="new-password">
+  <label style="display:flex;align-items:center;gap:8px;margin:8px 0 0;font-weight:500"><input type="checkbox" id="mps" style="width:18px;height:18px"> Parollarni ko'rsatish</label>
+  <button class="btn" data-mpgo style="margin-top:12px;width:100%">${ic('check')}Saqlash</button><div id="mpm" class="mut" style="margin-top:10px"></div>`);
+ m.querySelector('#mps').addEventListener('change',e=>m.querySelectorAll('#mpo,#mpn,#mpr').forEach(x=>x.type=e.target.checked?'text':'password'));
+ setTimeout(()=>m.querySelector('#mpo').focus(),50);
+ m.querySelector('[data-mpgo]').addEventListener('click',async e=>{const b=e.currentTarget,o=m.querySelector('#mpo').value,n=m.querySelector('#mpn').value,r=m.querySelector('#mpr').value,msg=m.querySelector('#mpm'),say=t=>{msg.textContent=t};
+  if(!o){say('Hozirgi parolni kiriting');return}
+  if(n.length<8||!/[a-zA-Z]/.test(n)||!/\d/.test(n)){say("Yangi parol kamida 8 belgi bo'lsin va harf hamda raqamdan iborat bo'lsin");return}
+  if(n!==r){say('Yangi parol va takrori bir xil emas');return}
+  if(n===o){say('Yangi parol hozirgisidan farq qilishi kerak');return}
+  b.disabled=true;say('Tekshirilmoqda…');
+  try{const{data:{user}}=await sb.auth.getUser();if(!user||!user.email){say("Sessiya topilmadi — qayta kirib, yana urinib ko'ring");return}
+   const a=await sb.auth.signInWithPassword({email:user.email,password:o});
+   if(a.error){say(a.error.code=='invalid_credentials'||/invalid login/i.test(a.error.message)?"Hozirgi parol noto'g'ri":'Xato: '+a.error.message);return}
+   const{error}=await sb.auth.updateUser({password:n});
+   if(error){say(error.code=='weak_password'?"Parol juda oddiy — boshqasini tanlang":error.code=='same_password'?'Yangi parol hozirgisidan farq qilishi kerak':'Xato: '+error.message);return}
+   m.remove();flash("✅ Parol o'zgartirildi. Keyingi safar yangi parol bilan kiring.");alert("✅ Parol o'zgartirildi.\n\nKeyingi safar yangi parol bilan kiring. Parolni hech kimga bermang.")}
+  catch(x){say(netMsg(x))}finally{b.disabled=false}})};
 })();
