@@ -1,6 +1,6 @@
 // Maktab veb-ilovasi: har doim avval internetdan ENG YANGI versiya olinadi,
 // internet bo'lmasa — oxirgi saqlangan nusxa ochiladi. Ma'lumotlar (Supabase) keshlanmaydi.
-const CACHE = 'yurt2-v3';
+const CACHE = 'yurt2-v4';
 const CORE = ['./', 'index.html', 'sozlama.js', 'manifest.webmanifest', 'img/icon-192.png', 'img/kirish.jpg', '../platforma/app.js', '../platforma/app.css', '../yurt/dizayn.css', '../yurt/dizayn.js', '../yurt/panel.css', '../yurt/panel.js', '../yurt/ornatish.js'];
 
 self.addEventListener('install', e => {

@@ -8,7 +8,7 @@ Object.assign(IC,{bell:IC.bell||'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 
 const fN=v=>Number(v||0).toLocaleString('ru-RU').replace(/,/g,' '),isA=()=>!!ME&&ME.role=='admin';
 
 // ===== Chap menyu: yozuvli, to'q ko'k (telefonda — pastki menyu) =====
-const AMENU=[['live','Jonli darslar'],['baholash','Sinflar va baholash'],['kelmagan','Davomat'],['gap',"Baho qo'yilmaganlar"],['oqrey',"O'quvchilar reytingi"],['ulanish','Ota-onalar'],['oqit',"O'qituvchilar"],['oreyting',"O'qituvchilar reytingi"],['tolov',"To'lovlar"],['taom','Taomnoma'],['fikr','Xabarlar'],['parol','Parolni tiklash'],['xodim','Xodimlar va ruxsatlar'],['zaxira','Zaxira nusxa']];
+const AMENU=[['live','Jonli darslar'],['baholash','Sinflar va baholash'],['kelmagan','Davomat'],['gap',"Baho qo'yilmaganlar"],['oqrey',"O'quvchilar reytingi"],['ulanish','Ota-onalar'],['oqit',"O'qituvchilar"],['oreyting',"O'qituvchilar reytingi"],['tolov',"To'lovlar"],['taom','Taomnoma'],['fikr','Xabarlar'],['parol','Parolni tiklash'],['xodim','Xodimlar va ruxsatlar'],['zaxira','Zaxira nusxa'],['toxtat',"Platformani to'xtatish"]];
 function brand(){return `<div class="yp-brand"><img src="img/logo.png" alt=""><div><b>${esc(M.nomi||'')}</b><small>${esc(M.shior||'Bilim — kelajak kaliti')}</small></div></div>`}
 function promo(){return `<div class="yp-promo"><b>${esc(M.nomi||'')}</b><span>bilan maktabingiz yanada rivojlanadi!</span><i>${ic('rocket')}</i></div><div class="yp-copy">© ${new Date().getFullYear()} ${esc(M.nomi||'')}<br>Barcha huquqlar himoyalangan.</div>`}
 function paintSide(side){if(!ME){return}
