@@ -292,6 +292,8 @@ async function render(){
  if(!A){tabs.push(T('chart',"O'quvchilar va statistika"));V.push(tchView)}
  if(BOOKS){tabs.push(T('books','Fan darsliklari'));V.push(booksView)}
  if(ON('oqituvchi_reyting')){tabs.push(T('award',"O'qituvchilar reytingi"));V.push(ratingView)}
+ // Modullar sinf oynasiga qo'shimcha tab qo'shishi mumkin: window.TABX(sinf, tabs, V, T, {rp, A})
+ if(typeof window.TABX=='function')try{window.TABX(c0,tabs,V,T,{rp,A})}catch(e){}
  if(S.tabKey){const k=tabs.findIndex(t=>t.endsWith(S.tabKey));if(k>=0)S.tab=k;S.tabKey=null}
  if(S.tab>=tabs.length)S.tab=0;
  chips();const c=CL.find(x=>x.id==S.cls)||{};
@@ -557,7 +559,7 @@ async function parentData(){const mm=S.month.split('-'),a=S.month+'-01',b=S.mont
  X.krit=critCard(c,rows,sub);X.cnt=critCount(c,rows,sub);X.fan=await subjCard(a,b).catch(()=>'');
  const gr=sub.filter(x=>x.grade!=null);X.s.fan=gr.length?`O'rtacha baho: ${Math.round(gr.reduce((q,x)=>q+ +x.grade,0)/gr.length*10)/10}`:'';
  if(!g){X.tanga=await coinCard(rows,a,b).catch(()=>'');X.oylar=await kidMonths().catch(()=>'');
-  const t=rows.reduce((q,x)=>q+sumBy(x,crOf(c)),0),cs=coinState(t,1);X.s.tanga=cs.won?`${cs.won[0]} tanga yutildi`:cs.nx?`${cs.nx[0]}gacha ${cs.prog}%`:''}
+  const t=rows.reduce((q,x)=>q+sumBy(x,crOf(c)),0),cs=coinState(t,1);X.s.tanga=!MEDAL?'Kunlik tangalar hisobi':cs.won?`${cs.won[0]} tanga yutildi`:cs.nx?`${cs.nx[0]}gacha ${cs.prog}%`:''}
  if(kind=='p'&&ON('taomnoma')){const t=nowT().d,menu=await q(sb.from('menu').select('id,day,meal,name').gte('day',t).order('day').order('id').limit(30)).catch(()=>[]);await menuPh(menu);const days={};menu.forEach(m=>(days[m.day]=days[m.day]||[]).push(m));
   X.menu=`<div class="card"><b>${ic('food')}Kunlik taomlanish (retsept)</b>${Object.keys(days).length?Object.keys(days).map(d=>`<p><b>${d.slice(8)}.${d.slice(5,7)}</b></p>${days[d].map(m=>`<div class="top">${m.photo?`<img class="cl" style="height:64px;width:64px;object-fit:cover;border-radius:10px" src="${m.photo}">`:''}<div><b>${esc(m.meal)}</b><br><span style="white-space:pre-line">${esc(m.name)}</span></div></div>`).join('')}`).join(''):'<p class="mut">Taomnoma hali kiritilmagan.</p>'}</div>`;
   X.s.menu=menu.length?`Bugundan ${Object.keys(days).length} kunlik`:''}
@@ -744,13 +746,13 @@ async function pushOn(btn){btn.disabled=true;const m=$('pgMsg');if(m){m.textCont
 // Ota-ona uchun: farzandning oylar bo'yicha ballari (har oy alohida, o'tgan oylar saqlanadi)
 async function kidMonths(){const{sy,out}=syMonths(),cur=nowT().d.slice(0,7),{data,error}=await sb.rpc('my_month_totals',{p_from:sy+'-09-01'});if(error||!data||!data.length)return '';
  const m={};data.forEach(r=>m[String(r.month).slice(0,7)]=+r.total);
- return `<div class="card"><b>${ic('cal')}Oylar bo'yicha natijalar — ${sy}–${sy+1} o'quv yili</b><div class="wrap"><table style="min-width:0"><tr><th class="l">Oy</th><th>Ball</th><th>Foiz</th><th>Tanga</th></tr>${out.map(k=>{const v=m[k],p=v!=null?v/OY_MAX*100:null,c=p!=null&&k<cur?coinOf(p):null;return`<tr><td class="l">${MON[+k.slice(5)-1]} ${k.slice(0,4)}${k==cur?' <span class="mut">(davom etmoqda)</span>':''}</td><td class="tot">${v??'—'}${v!=null?` / ${OY_MAX}`:''}</td><td>${p!=null?Math.round(p*10)/10+'%':'—'}</td><td>${c?coinI(c,24)+' '+c[0]:'—'}</td></tr>`}).join('')}</table></div></div>`}
+ return `<div class="card"><b>${ic('cal')}Oylar bo'yicha natijalar — ${sy}–${sy+1} o'quv yili</b><div class="wrap"><table style="min-width:0"><tr><th class="l">Oy</th><th>Ball</th><th>Foiz</th>${MEDAL?'<th>Tanga</th>':''}</tr>${out.map(k=>{const v=m[k],p=v!=null?v/OY_MAX*100:null,c=p!=null&&k<cur?coinOf(p):null;return`<tr><td class="l">${MON[+k.slice(5)-1]} ${k.slice(0,4)}${k==cur?' <span class="mut">(davom etmoqda)</span>':''}</td><td class="tot">${v??'—'}${v!=null?` / ${OY_MAX}`:''}</td><td>${p!=null?Math.round(p*10)/10+'%':'—'}</td>${MEDAL?`<td>${c?coinI(c,24)+' '+c[0]:'—'}</td>`:''}</tr>`}).join('')}</table></div></div>`}
 // Ota-ona uchun: fan o'qituvchilari qo'ygan davomat va baholar (oy bo'yicha)
 async function subjCard(a,b){const{data}=await sb.rpc('parent_subjects',{p_from:a,p_to:b});const r=(data||[]).filter(x=>x.student_id==ME.student_id);if(!r.length)return '';
  const dd=x=>x.day.slice(8)+'.'+x.day.slice(5,7),g=r.filter(x=>x.grade!=null),av=g.length?Math.round(g.reduce((q,x)=>q+ +x.grade,0)/g.length*10)/10:null;
  return `<div class="card"><b>${ic('layers')}Fanlar bo'yicha baholar</b>${av!=null?`<p class="mut">O'rtacha baho: <b>${av}</b> (${g.length} ta baho)</p>`:''}<div class="wrap"><table><tr><th>Sana</th><th class="l">Fan</th><th>Davomat</th><th>Uyga vazifa</th><th>Faollik</th><th>Baho</th></tr>${r.map(x=>`<tr><td>${dd(x)}</td><td class="l">${esc(x.subject)}</td><td>${attIc(x)}</td><td>${x.hw??'—'}</td><td>${x.activity??'—'}</td><td class="tot">${x.grade!=null?`<b class="${x.grade<=2?'bdx':x.grade==5?'okx':''}">${x.grade}</b>`:'—'}</td></tr>`).join('')}</table></div></div>`}
 // Ota-ona uchun: farzandning tangalar bo'yicha imkoniyati va mezonlar bo'yicha sinfdagi o'rni
-async function coinCard(rows,a,b){const{data:ms}=await sb.rpc('my_month_stats',{p_from:a,p_to:b});
+async function coinCard(rows,a,b){if(!MEDAL)return '';const{data:ms}=await sb.rpc('my_month_stats',{p_from:a,p_to:b});
  const cr=crOf(S.kc),t=ms&&ms.total!=null?+ms.total:rows.reduce((q,x)=>q+sumBy(x,cr),0),days=new Set(rows.filter(x=>x.att!=null||cr.slice(1).some(c=>x[c.c]!=null)).map(x=>x.day)).size,cs=coinState(t,days);
  const tiles=COINS.slice().reverse().map(k=>{const need=k[1]*OY_MAX/100,pr=Math.min(100,Math.round(t/need*100));return`<div class="tp3" style="text-align:center">${coinI(k,44)}<b style="justify-content:center">${k[0]} tanga</b><span class="mut" style="font-size:12px">${need} ball (${k[1]}%)</span><div class="cbar"><i style="width:${pr}%;background:${pr>=100?'#2f9e44':'#1c7ed6'}"></i></div>${pr>=100?'<b style="color:var(--ok);justify-content:center">✅ Yutildi</b>':`<span>${pr}% bajarildi · yana <b>${Math.ceil(need-t)}</b> ball</span>`}</div>`}).join('');
  const lead=ms&&ms.r?cr.filter(k=>ms.r[k.c]<=3&&(ms.v[k.c]||0)>0).map(k=>`<li>${MD3[ms.r[k.c]-1]} <b>${k.k}</b>: ${ms.v[k.c]} / ${crMax(k)} ball — sinfda <b>${ms.r[k.c]}-o'rin</b></li>`).join(''):'';
@@ -780,13 +782,14 @@ async function monthsCard(){const{sy,out}=syMonths(),cur=nowT().d.slice(0,7);
  S.mon={out,rows,cur};
  return `<div class="card"><b>${ic('cal')}Oylar kesimida ballar — ${sy}–${sy+1} o'quv yili</b><p class="mut">Har oy ${OY_MAX} balldan hisoblanadi va yangi oy 0 dan boshlanadi; o'tgan oylar natijasi saqlanib turadi. Joriy oy — davom etmoqda.</p>
  <div class="wrap"><table><tr><th>№</th><th class="l">F.I.Sh</th>${out.map(k=>`<th>${MON[+k.slice(5)-1].slice(0,3)}${k==cur?'*':''}</th>`).join('')}<th>Jami</th></tr>
- ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.n)}</td>${out.map(k=>`<td>${cell(r.m[k],k)}</td>`).join('')}<td class="tot">${r.y}</td></tr>`).join('')||'<tr><td colspan="12" class="mut">O\'quvchilar kiritilmagan</td></tr>'}</table></div><p class="mut">* — joriy oy. Tanga belgisi tugagan oylar uchun ko'rsatiladi.</p></div>`}
+ ${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.n)}</td>${out.map(k=>`<td>${cell(r.m[k],k)}</td>`).join('')}<td class="tot">${r.y}</td></tr>`).join('')||'<tr><td colspan="12" class="mut">O\'quvchilar kiritilmagan</td></tr>'}</table></div><p class="mut">* — joriy oy.${MEDAL?" Tanga belgisi tugagan oylar uchun ko'rsatiladi.":''}</p></div>`}
 // Oylik infografika: o'quvchi bir oyda ko'pi bilan OY_MAX ball oladi (sozlama oy_max; standart 1020 =
 // kuniga 51 × 20 o'quv kuni; Yuksalishdagidek hisobda 31 × 20 = 620). Rang — to'plangan foizga qarab.
 const OY_MAX=M.oy_max||1020,BANDS=[[30,'#e03131','Qizil','30% va undan past'],[50,'#d29a00','Sariq','30–50%'],[70,'#1c7ed6',"Ko'k",'50–70%'],[1e9,'#2f9e44','Yashil','70–100%']];
 const bandOf=p=>BANDS.find(b=>p<=b[0]);
 // Tangalar: oylik foizga qarab. Mezon bo'yicha oylik maksimal: davomat 20, qolganlari 10 × 20 = 200
-const COINS=[['Oltin',90,'g'],['Kumush',80,'s'],['Bronza',70,'b']],OY_KUN=20,coinOf=p=>COINS.find(c=>p>=c[1]);
+// Eski oylik medallar (Oltin/Kumush/Bronza). Yangi tanga tizimi yoqilganda (sozlama tanga_tizimi; platforma/modullar/tangalar.js) ko'rsatilmaydi
+const MEDAL=!M.tanga_tizimi,COINS=[['Oltin',90,'g'],['Kumush',80,'s'],['Bronza',70,'b']],OY_KUN=20,coinOf=p=>MEDAL?COINS.find(c=>p>=c[1]):null;
 const coinI=(c,sz)=>`<span class="coin ${c[2]}" style="${sz?`width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.45)}px`:''}" title="${c[0]} tanga">${c[0][0]}</span>`;
 const crMax=k=>k.c=='att'?OY_KUN:k.m*OY_KUN,MD3=['🥇','🥈','🥉'];
 // O'quvchining tangalar bo'yicha holati: yutgani, keyingi tangagacha foiz, shu sur'atda oy oxiriga taxminiy natija
@@ -800,7 +803,7 @@ async function infoView(){const r=mr(S.month),c=CL.find(x=>x.id==S.cls)||{};
  const st=(await q(sb.from('students').select('id,full_name').eq('class_id',S.cls).order('slot'))).filter(x=>x.full_name.trim()),ids=st.map(x=>x.id);
  const ds=ids.length?await q(sb.from('daily_scores').select('*').gte('day',r.a).lte('day',r.b).in('student_id',ids)):[],T={},K={},D={};
  const cr=crOf(c);ds.forEach(x=>{T[x.student_id]=(T[x.student_id]||0)+sumBy(x,cr);const k=K[x.student_id]=K[x.student_id]||{};cr.forEach(c=>k[c.c]=(k[c.c]||0)+(c.c=='att'?(+x.att==1?1:0):(+x[c.c]||0)));if(cr.slice(1).some(c=>x[c.c]!=null)||x.att!=null)(D[x.student_id]=D[x.student_id]||new Set).add(x.day)});
- const rows=st.map(x=>{const t=T[x.id]||0;return{n:x.full_name,t,p:Math.round(t/OY_MAX*1000)/10,k:K[x.id]||{},cs:coinState(t,(D[x.id]||new Set).size)}}).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'uz'));
+ const rows=st.map(x=>{const t=T[x.id]||0;return{n:x.full_name,t,p:Math.round(t/OY_MAX*1000)/10,k:K[x.id]||{},cs:MEDAL?coinState(t,(D[x.id]||new Set).size):null}}).sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n,'uz'));
  // Har bir mezon bo'yicha eng yaxshi 3 o'quvchi (0 ball olganlar kirmaydi)
  const top=cr.map(c=>({c,l:rows.filter(x=>(x.k[c.c]||0)>0).sort((a,b)=>(b.k[c.c]||0)-(a.k[c.c]||0)||b.t-a.t).slice(0,3)}));
  const avg=rows.length?Math.round(rows.reduce((a,x)=>a+x.p,0)/rows.length*10)/10:0;
@@ -809,7 +812,7 @@ async function infoView(){const r=mr(S.month),c=CL.find(x=>x.id==S.cls)||{};
  return `<div class="card"><div class="top"><b>Oy:</b><input type="month" id="mo" value="${S.month}"><button class="tab" id="infPdf" style="margin-left:auto">${ic('printer')}PDF / Chop etish</button></div>
  <p class="mut">Har bir o'quvchi bir oyda <b>${cr.map(x=>x.k).join(', ')}</b>${cr===CR1&&M.kun_max==31?" (1-sinfda kitob o'qish yo'q: Odoblar ×2)":cr===CR1?(G1NS?" (1-sinfda kitob o'qish va sport yo'q: ballar kuniga 51 ga moslab hisoblanadi)":" (1-sinfda kitob o'qish yo'q: qolgan to'rt mezon bali ×1.25 hisoblanadi)"):''} bo'yicha ko'pi bilan <b>${OY_MAX} ball</b> to'playdi. Sinf o'rtachasi: <b>${avg}%</b>.</p>
  <div class="kpi">${BANDS.map(b=>`<div><b>${rows.filter(x=>bandOf(x.p)==b).length}</b><span style="display:inline-flex;align-items:center;gap:5px"><i style="width:10px;height:10px;border-radius:3px;background:${b[1]};display:inline-block"></i>${b[2]} (${b[3]})</span></div>`).join('')}</div></div>
- <div class="card"><b>${ic('award')}Tangalar — ${S.inf.m}</b><p class="mut">Oy yakunida: <b>Oltin</b> — ${COINS[0][1]}% (${COINS[0][1]*OY_MAX/100} ball) va yuqori, <b>Kumush</b> — ${COINS[1][1]}%, <b>Bronza</b> — ${COINS[2][1]}%. Tanga olmaganlar uchun keyingi tangagacha bajarilgan foiz ko'rsatiladi.</p><div class="kpi">${cn.map(([k,n])=>`<div>${coinI(k,40)}<b>${n}</b>${k[0]} tanga</div>`).join('')}</div></div>
+ ${MEDAL?`<div class="card"><b>${ic('award')}Tangalar — ${S.inf.m}</b><p class="mut">Oy yakunida: <b>Oltin</b> — ${COINS[0][1]}% (${COINS[0][1]*OY_MAX/100} ball) va yuqori, <b>Kumush</b> — ${COINS[1][1]}%, <b>Bronza</b> — ${COINS[2][1]}%. Tanga olmaganlar uchun keyingi tangagacha bajarilgan foiz ko'rsatiladi.</p><div class="kpi">${cn.map(([k,n])=>`<div>${coinI(k,40)}<b>${n}</b>${k[0]} tanga</div>`).join('')}</div></div>`:''}
  <div class="card"><b>${ic('chart')}${esc(S.inf.c)} — ${S.inf.m}: o'quvchilar ballari</b>${infoHtml(S.inf)}</div>
  <div class="card"><b>${ic('trophy')}Mezonlar bo'yicha eng yaxshi 3 o'quvchi — ${S.inf.m}</b>${topHtml(top)}</div>${await monthsCard().catch(()=>'')}`}
 const topHtml=top=>`<div class="tops">${top.map(x=>`<div class="tp3"><b>${ic(x.c.i)}${x.c.k}</b><span class="mut" style="font-size:12px">maks. ${crMax(x.c)} ball</span>${x.l.length?x.l.map((r,i)=>`<div class="tr"><span>${MD3[i]} ${esc(r.n)}</span><b>${r.k[x.c.c]}</b></div>`).join(''):'<div class="mut">Hali ball yo\'q</div>'}</div>`).join('')}</div>`;

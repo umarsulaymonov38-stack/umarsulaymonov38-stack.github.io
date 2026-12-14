@@ -18,6 +18,7 @@ window.MAKTAB = {
   sportsiz_dan: 2,                      // Sport yo'q sinflar: 2-sinfdan yuqori (1-sinfda Sport bor) — yurt/sql/12-sportsiz-2-4.sql
   sport_yoq_1sinf: '2026-12-04',        // 1-sinfda ham Sport yo'q — shu sanadan boshlab (yurt/sql/23-sport-yoq-1-sinf.sql)
   kun_max: 31, oy_max: 620,             // kunlik vazifalar bali Yuksalishdagidek: kuniga 31, oyiga 620 (yurt/sql/24-ball-yuksalishdek.sql)
+  tanga_tizimi: true,                   // Tanga tizimi Yuksalishdagidek (platforma/modullar/tangalar.js, yurt/sql/28-tanga-tizimi.sql); eski Oltin/Kumush/Bronza medallari ko'rsatilmaydi
   mezon_nomlari: { behavior: 'Odoblar' }, // kunlik vazifalar nomlari
   faolliksiz: true,                     // 1- va 2-guruh sinflarida «Fanlardagi faollik» yo'q (yurt/sql/11-faolliksiz.sql)
   qoshimcha_guruhlar: [                 // [raqam, nomi, belgi, fan nomi (boshi), sinflar oralig'i (ixtiyoriy)]
