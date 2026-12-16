@@ -1,7 +1,7 @@
 // Modul: ota-ona parolini tiklash va xodimlar ruxsatlari (sozlama: modullar.xodimlar). Baza: yurt/sql/19-parol-va-xodimlar.sql
 //  * Kirish oynasida «Parolni unutdingizmi?»: ota-ona so'rov yuboradi, maktabdan 6 xonali kod oladi va o'zi yangi parol qo'yadi.
 //  * Admin bo'limi «Parolni tiklash»: so'rovlar va kod berish (bosh admin, «parol» ruxsati bor xodim; sinf rahbari — o'z sinfi).
-//  * Admin bo'limi «Xodimlar va ruxsatlar» (faqat bosh admin): buxgalter, kuzatuvchi, yordamchi admin profillari,
+//  * Admin bo'limi «Xodimlar va ruxsatlar» (faqat bosh admin): buxgalter, kuzatuvchi, yordamchi admin, davomat mas'uli profillari,
 //    oxirgi kirish, faollik, ism va parolni o'zgartirish, turini almashtirish, qo'shimcha ruxsatlar.
 (function(){if(!ON('xodimlar'))return;
 const PERMS=[['parol','key',"Ota-onalar parolini tiklash","Parolini unutgan ota-onaga tiklash kodi beradi"],
@@ -13,7 +13,8 @@ const PERMS=[['parol','key',"Ota-onalar parolini tiklash","Parolini unutgan ota-
  ['zaxira','down','Zaxira nusxa',"Ma'lumotlarni faylga yuklab olish"]];
 const KIND={admin2:['shield','Yordamchi admin','#7048e8',"Boshqaruv panelini ko'radi, berilgan ruxsatlar bo'yicha o'zgartiradi"],
  obs:['eye','Kuzatuvchi','#0b7285',"Hamma narsani ko'radi; ruxsat berilmasa hech narsani o'zgartirmaydi"],
- bux:['card','Buxgalter','#c2255c',"To'lov va xarajatlar sahifasi; qo'shimcha: parol, taomnoma, fikrlar"]};
+ bux:['card','Buxgalter','#c2255c',"To'lov va xarajatlar sahifasi; qo'shimcha: parol, taomnoma, fikrlar"],
+ dav:['phone',"Davomat mas'uli",'#e03131',"Faqat «Uzoq kelmaganlar» sahifasi: 3 kundan ortiq kelmagan o'quvchilar ota-onasiga qo'ng'iroq qiladi va natijani yozadi"]};
 const BUXP=['parol','taom','fikr'],MAIN=()=>!!ME&&ME.role=='admin'&&!ME._obs,YP=k=>typeof YPERM=='function'&&YPERM(k);
 const fph=p=>{const d=String(p||'').replace(/\D/g,'').slice(-9);return d.length==9?`+998 ${d.slice(0,2)} ${d.slice(2,5)} ${d.slice(5,7)} ${d.slice(7)}`:esc(p||'')};
 const dt=v=>v?new Date(v).toLocaleString('ru-RU',{timeZone:TZ,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
@@ -108,7 +109,7 @@ async function xodimView(){const m0=nowT().d.slice(0,8)+'01';
  if(sl.error)return `<div class="card"><b>${ic('shield')}Xodimlar va ruxsatlar</b><p class="mut">${esc(em(sl.error))}</p></div>`;
  const L=sl.data||[],X=L.filter(x=>x.kind),T=L.filter(x=>!x.kind),cnt=(a,k,id)=>a.filter(r=>r[k]==id).length;S.xL=L;
  const kopt=(v,blank)=>(blank?`<option value="">— turini tanlang —</option>`:'')+Object.entries(KIND).map(([k,[,n]])=>`<option value="${k}"${v==k?' selected':''}>${n}</option>`).join('')+(blank?'':`<option value="">Oddiy o'qituvchi (xodimlikdan olish)</option>`);
- const pms=(u,k,cur)=>`<div class="xs-pm">${PERMS.map(([p,i,n,d])=>{const off=k=='bux'&&!BUXP.includes(p);return `<label class="${off?'off':''}"><input type="checkbox" class="xpm" data-u="${u}" value="${p}"${(cur||[]).includes(p)&&!off?' checked':''}${off?' disabled':''}><span><b>${ic(i)}${n}</b><small>${off?"Buxgalterga berilmaydi — yordamchi admin qiling":d}</small></span></label>`}).join('')}</div>`;
+ const pms=(u,k,cur)=>`<div class="xs-pm">${PERMS.map(([p,i,n,d])=>{const off=(k=='bux'&&!BUXP.includes(p))||k=='dav';return `<label class="${off?'off':''}"><input type="checkbox" class="xpm" data-u="${u}" value="${p}"${(cur||[]).includes(p)&&!off?' checked':''}${off?' disabled':''}><span><b>${ic(i)}${n}</b><small>${off&&k=='dav'?"Davomat mas'uliga kerak emas":off?"Buxgalterga berilmaydi — yordamchi admin qiling":d}</small></span></label>`}).join('')}</div>`;
  const card=x=>{const[i,n,c,d]=KIND[x.kind],ini=String(x.full_name||'?').trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase(),np=cnt(py,'received_by',x.id),ne=cnt(ex,'created_by',x.id);
   return `<div class="card xs" id="xs${x.id}" style="--k:${c}"><div class="top"><span class="xs-av">${esc(ini)}</span><div class="xs-h"><input class="cname xnm" data-u="${x.id}" value="${esc(x.full_name||'')}" title="Ism-familiyani tahrirlash — o'zi saqlanadi"><span class="mut">${ic('phone')} ${fph(x.phone)} (kirish logini)</span></div><span class="xs-b">${ic(i)}${n}</span></div>
    <div class="xs-st"><span>Oxirgi kirish: <b>${x.last_sign_in?dt(x.last_sign_in):'hali kirmagan'}</b></span><span>Akkaunt ochilgan: <b>${dt(x.created_at).slice(0,10)||'—'}</b></span>${x.kind=='bux'||(x.perms||[]).includes('tolov')?`<span>Bu oy: <b>${np}</b> ta to'lov qabul qilgan, <b>${ne}</b> ta xarajat yozgan</span>`:''}<span>Ruxsatlar: <b>${(x.perms||[]).length}</b> ta</span></div>
@@ -117,7 +118,7 @@ async function xodimView(){const m0=nowT().d.slice(0,8)+'01';
    <b style="display:block;margin-top:12px">Qo'shimcha ruxsatlar</b>${pms(x.id,x.kind,x.perms)}
    <div class="top"><span class="mut">${ic('key')}Parol:</span><input class="fld" id="xpw${x.id}" type="text" autocomplete="off" placeholder="Yangi parol (kamida 6 belgi)" style="width:auto;max-width:220px"><button class="tab xpwb" data-u="${x.id}">${ic('key')}Parolni o'zgartirish</button><span id="xpr${x.id}"></span></div></div>`};
  const sum=Object.entries(KIND).map(([k,[i,n,c]])=>`<div style="--k:${c}">${ic(i)}<span><b>${X.filter(x=>x.kind==k).length}</b><br><span class="mut">${n}</span></span></div>`).join('');
- return `<div class="card"><p class="mut" style="margin:0">Bu yerda buxgalter, kuzatuvchi va yordamchi adminlarning profilini ko'rasiz, ismini va parolini o'zgartirasiz hamda qo'shimcha ruxsatlar berasiz. Ruxsatlar baza darajasida tekshiriladi va xodim qayta kirganda kuchga kiradi.</p><div class="xs-sum" style="margin-top:12px">${sum}</div></div>
+ return `<div class="card"><p class="mut" style="margin:0">Bu yerda buxgalter, kuzatuvchi, yordamchi admin va davomat mas'ulining profilini ko'rasiz, ismini va parolini o'zgartirasiz hamda qo'shimcha ruxsatlar berasiz. Ruxsatlar baza darajasida tekshiriladi va xodim qayta kirganda kuchga kiradi.</p><div class="xs-sum" style="margin-top:12px">${sum}</div></div>
  ${X.map(card).join('')||`<div class="card"><p class="mut">Hali xodim yo'q. Quyida yangi xodim qo'shing yoki mavjud o'qituvchini xodim qiling.</p></div>`}
  <div class="card" style="--k:#1a5cff"><b>${ic('users')}Yangi xodim qo'shish</b><p class="mut">Xodim telefon raqami va shu parol bilan kiradi.</p>
   <div class="xs-new"><input class="fld" id="xnn" placeholder="Ism familiya"><input class="fld" id="xnp" type="tel" inputmode="tel" placeholder="Telefon: +998 90 123 45 67"><input class="fld" id="xnw" type="text" autocomplete="off" placeholder="Parol (kamida 6 belgi)"><select class="fld xkd" id="xnk">${kopt('',1)}</select></div>
@@ -126,7 +127,7 @@ async function xodimView(){const m0=nowT().d.slice(0,8)+'01';
 const permsOf=u=>[...document.querySelectorAll(`.xpm[data-u="${u}"]:checked`)].map(x=>x.value);
 async function saveStaff(u,kind,perms,msg){const{error}=await sb.rpc('set_staff',{p_id:u,p_kind:kind,p_perms:perms});if(error){flash(em(error));return false}flash(msg||"✅ Saqlandi — xodim qayta kirganda kuchga kiradi");return true}
 document.addEventListener('change',async e=>{const t=e.target;if(!MAIN()||S.as!='xodim')return;
- if(t.id=='xnk'){document.querySelectorAll('.xpm[data-u="new"]').forEach(c=>{const off=t.value=='bux'&&!BUXP.includes(c.value);c.disabled=off;if(off)c.checked=false;c.closest('label').classList.toggle('off',off)});return}
+ if(t.id=='xnk'){document.querySelectorAll('.xpm[data-u="new"]').forEach(c=>{const off=(t.value=='bux'&&!BUXP.includes(c.value))||t.value=='dav';c.disabled=off;if(off)c.checked=false;c.closest('label').classList.toggle('off',off)});return}
  if(t.classList.contains('xpm')&&t.dataset.u!='new'){const u=t.dataset.u,x=(S.xL||[]).find(r=>r.id==u);if(!x)return;await saveStaff(u,x.kind,permsOf(u));x.perms=permsOf(u);return}
  if(t.classList.contains('xkd')&&t.dataset.u){const u=t.dataset.u,x=(S.xL||[]).find(r=>r.id==u),k=t.value;if(!x)return;
   const q=k?`${x.full_name} — «${KIND[k][1]}» bo'lsinmi?${(k=='obs'||k=='admin2')&&x.classes?`\n\nU ${x.classes} ta sinfdan ajratiladi.`:''}`:`${x.full_name} xodimlikdan olinsinmi? Barcha qo'shimcha ruxsatlari ham olib tashlanadi.`;
@@ -137,7 +138,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(!confirm(`Yangi parol: ${pw}\nSaqlansinmi? Eski parol bilan endi kira olmaydi.`))return;t.disabled=true;const{error}=await sb.rpc('admin_set_password',{p_id:u,p_pw:pw});t.disabled=false;
   if(error){flash(em(error));return}i.value='';$('xpr'+u).innerHTML=`✅ Yangi parol: <b class="code">${esc(pw)}</b>`;flash("✅ Parol o'zgartirildi");return}
  if(t.id=='xpro'){const u=$('xpt').value,k=$('xptk').value;if(!k){flash('Xodim turini tanlang');return}const x=(S.xL||[]).find(r=>r.id==u)||{};
-  if(!confirm(`${x.full_name||''} — «${KIND[k][1]}» bo'lsinmi?${k!='bux'&&x.classes?`\n\nU ${x.classes} ta sinfdan ajratiladi.`:''}`))return;if(await saveStaff(u,k,[]))adminPage(++S.rt,true);return}
+  if(!confirm(`${x.full_name||''} — «${KIND[k][1]}» bo'lsinmi?${(k=='obs'||k=='admin2')&&x.classes?`\n\nU ${x.classes} ta sinfdan ajratiladi.`:''}${k=='dav'?"\n\nU kirganda faqat «Uzoq kelmaganlar» sahifasi ochiladi.":''}`))return;if(await saveStaff(u,k,[]))adminPage(++S.rt,true);return}
  if(t.id=='xnew'){const n=$('xnn').value.trim(),p=PE($('xnp').value),pw=$('xnw').value.trim(),k=$('xnk').value;
   if(!n||!p||pw.length<6){flash("Ism, telefon (9 raqam) va kamida 6 belgili parolni kiriting");return}if(!k){flash('Xodim turini tanlang');return}
   t.disabled=true;try{const tmp=supabase.createClient(API,KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'tmp-xodim'}});
@@ -147,7 +148,7 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
 
 // ===== Bo'limlar ro'yxatiga qo'shish =====
 const _ax=window.ADMX;window.ADMX=()=>(_ax?_ax():[]).concat(MAIN()||YP('parol')?[[2,'parol','Parolni tiklash',"Parolini unutgan ota-onaga tiklash kodi berish",'key','#e8590c',pwView]]:[])
- .concat(MAIN()?[[3,'xodim','Xodimlar va ruxsatlar',"Buxgalter, kuzatuvchi, yordamchi admin: profil va ruxsatlar",'shield','#7048e8',xodimView]]:[]);
+ .concat(MAIN()?[[3,'xodim','Xodimlar va ruxsatlar',"Buxgalter, kuzatuvchi, yordamchi admin, davomat mas'uli: profil va ruxsatlar",'shield','#7048e8',xodimView]]:[]);
 
 // ===== Sinf rahbari: o'z sinfi ota-onalaridan kelgan so'rovlar; buxgalter: qo'shimcha ruxsatlar =====
 async function after(){if(!ME)return;const v=$('view');if(!v)return;

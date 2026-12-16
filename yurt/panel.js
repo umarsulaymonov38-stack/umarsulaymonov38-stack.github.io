@@ -28,13 +28,13 @@ watch();
 // ===== Yuqori panel: qidiruv, bildirishnoma, maktab, foydalanuvchi =====
 function topbar(){const h=document.querySelector('header .hin');if(!h||!ME)return;let t=h.querySelector('.yp-top');
  if(!t){h.insertAdjacentHTML('afterbegin','<div class="yp-top"></div>');t=h.querySelector('.yp-top')}
- const role=ME.role=='admin'?(ME._a2?'Yordamchi admin':ME._obs?'Kuzatuvchi':'Administrator'):ME._bux?'Buxgalter':ME.role=='teacher'?"O'qituvchi":ME.role=='parent'?'Ota-ona':'',nm=ME.full_name||role,ini=String(nm).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+ const role=ME.role=='admin'?(ME._a2?'Yordamchi admin':ME._obs?'Kuzatuvchi':'Administrator'):ME._bux?'Buxgalter':ME._dav?"Davomat mas'uli":ME.role=='teacher'?"O'qituvchi":ME.role=='parent'?'Ota-ona':'',nm=ME.full_name||role,ini=String(nm).trim().split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
  t.innerHTML=(isA()?`<label class="yp-q">${ic('search')}<input id="ypq" placeholder="Qidiruv… (sinf, bo'lim)" autocomplete="off"><kbd>Ctrl K</kbd><div class="yp-res" id="ypr"></div></label>`:'<span class="yp-q yp-q0"></span>')+(typeof window.accBtn=='function'?window.accBtn():'')+
   (isA()?`<button class="yp-bell" data-as="kelmagan" title="Bugungi xabarnomalar">${ic('bell')}${S.ypN?`<em>${S.ypN}</em>`:''}</button>`:'')+
   (M.portal?`<a class="yp-sch" href="${esc(M.portal)}" title="Maktabni almashtirish">${ic('school')}<b>${esc(M.nomi||'')}</b>${ic('chev')}</a>`:'')+
   `<div class="yp-mw"><button class="yp-me" data-ypme aria-haspopup="true" aria-expanded="false" title="Profil va chiqish"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span>${ic('chev')}</button>
    <div class="yp-mm" role="menu"><div class="yp-mh"><span class="yp-av">${esc(ini||'?')}</span><span><b>${esc(nm)}</b><small>${esc(role)}</small></span></div>
-   ${(ME.role=='admin'||ME._bux)&&typeof window.myPw=='function'?`<button class="yp-mo yp-mpw" data-yppw role="menuitem">${ic('key')}Parolni o'zgartirish</button>`:''}
+   ${(ME.role=='admin'||ME._bux||ME._dav)&&typeof window.myPw=='function'?`<button class="yp-mo yp-mpw" data-yppw role="menuitem">${ic('key')}Parolni o'zgartirish</button>`:''}
    <button class="yp-mo" data-ypout role="menuitem">${ic('logout')}Ilovadan chiqish</button></div></div>`}
 // Profil menyusi: ism-belgini bosganda — «Ilovadan chiqish» (telefonda ham doim ko'rinadi)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ypme]'),w=document.querySelector('.yp-mw');
