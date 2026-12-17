@@ -32,6 +32,12 @@ const st=document.createElement('style');st.textContent=`
 .lk-opt input{width:18px;height:18px;accent-color:#12a150}.lk-opt:has(input:checked){border-color:#12a150;background:color-mix(in srgb,#12a150 8%,var(--card))}
 .lk-m textarea{width:100%;box-sizing:border-box;margin-top:8px;padding:10px 12px;border:1px solid var(--ln);border-radius:12px;font:inherit;background:var(--zb);color:var(--ink)}
 .lk-h{padding:10px 0;border-bottom:1px dashed var(--ln)}.lk-h small{color:var(--mut)}
+.lk-sf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--ln)}.lk-sf>div{flex:1;min-width:200px;display:grid;gap:2px}
+.lk-sf label{display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}.lk-sf input[type=checkbox]{width:18px;height:18px;accent-color:#12a150}
+.lk-sf.off b{text-decoration:line-through;opacity:.6}
+.lk-add{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
+.lk-push{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--ln);border-left:4px solid #f59f00}
+.lk-push.ok{border-left-color:#14803f}.lk-push span{flex:1;min-width:200px}
 .lk-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.lk-hero .i{width:26px;height:26px}
 .lk-hi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fde8e6;color:#c4301f;flex:none}
 @media (max-width:720px){
@@ -75,6 +81,22 @@ function listHtml(){const L=rows();
   <td data-l="Ota-ona telefoni" class="lk-ph">${r.phone?fph(r.phone):'—'}</td>
   <td data-l="Holat"><span>${stat(r)}</span></td><td class="lk-a">${callBtn(r)}</td></tr>`).join('')}</tbody></table></div>`}
 
+const MAINA=()=>!!ME&&ME.role=='admin'&&!ME._obs&&!ME._bux&&!ME._a2;
+// Bosh admin: mas'ul xodimlar (ism, telefon, parol) — «Davomat mas'uli» profili
+async function staffCard(){let R=[],err=null;try{const r=await sb.rpc('dav_staff_list');if(r.error)throw r.error;R=r.data||[]}catch(e){err=e}
+ if(err)return `<div class="card"><b>${ic('users')}Mas'ul xodimlar (qo'ng'iroq qiluvchi)</b><p class="mut">${/dav_staff|PGRST202|schema cache/.test((err.message||'')+(err.code||''))?"Xodim biriktirish uchun Supabase'da <b>32-mas-ul-xodim.sql</b> ni ishga tushiring (yurt/sql sahifasi).":esc(netMsg(err))}</p></div>`;
+ return `<div class="card"><b>${ic('users')}Mas'ul xodimlar (qo'ng'iroq qiluvchi)</b>
+ <p class="mut" style="margin:4px 0 6px">Xodim faqat shu jadvalni ko'radi — o'quvchilarning boshqa ma'lumotlari va baholari unga ko'rinmaydi. Kirish: telefon raqam va parol. Har kuni 10:30 da yangi uzoq kelmaganlar haqida telefoniga xabar boradi.</p>
+ ${R.map(r=>`<div class="lk-sf${r.active?'':' off'}"><div><b>${esc(r.name||'')}</b><span class="mut">${r.phone?fph(r.phone)+' · ':''}${r.last_sign_in?'oxirgi kirish: '+fdt(r.last_sign_in):'hali kirmagan'} · ${r.calls} ta qo'ng'iroq</span></div>
+  <label><input type="checkbox" class="lk-act" data-u="${r.user_id}"${r.active?' checked':''}> faol</label><button class="tab lk-pw" data-u="${r.user_id}">${ic('key')}Parol</button></div>`).join('')||'<p class="mut">Hozircha xodim biriktirilmagan.</p>'}
+ <div class="lk-add"><input class="fld" id="lkn" placeholder="Ism familiya" autocomplete="off"><input class="fld" id="lkp" type="tel" inputmode="tel" placeholder="Telefon: +998 90 123 45 67" autocomplete="off"><input class="fld" id="lkw" type="text" placeholder="Parol (kamida 6 belgi)" autocomplete="off"><button class="btn" id="lkadd">${ic('users')}Xodim biriktirish</button></div></div>`}
+// Xodim sahifasi: bildirishnoma holati
+async function pushBar(){if(typeof pushOK!='function'||!pushOK())return '';
+ if(typeof isIOS=='function'&&isIOS()&&!standalone())return `<div class="lk-push"><span>🔔 Telefoningizga xabar kelishi uchun ilovani bosh ekranga o'rnating: Safari'da «Ulashish» → «Bosh ekranga qo'shish», so'ng ilovani shu yerdan oching.</span></div>`;
+ const sub=await pushSub().catch(()=>null),on=!!sub&&Notification.permission=='granted';
+ if(on)return `<div class="lk-push ok"><span>✅ <b>Bildirishnoma yoqilgan</b> — yangi uzoq kelmagan o'quvchi paydo bo'lganda har kuni 10:30 da xabar keladi.</span><button class="tab" id="pushTest">Sinov</button></div>`;
+ if(Notification.permission=='denied')return `<div class="lk-push"><span>🔕 Bildirishnomalar telefon sozlamalarida taqiqlangan. Sozlamalar → ilovalar → brauzer → Bildirishnomalar → ruxsat bering, so'ng sahifani yangilang.</span></div>`;
+ return `<div class="lk-push"><span>🔔 Yangi 3 kun va undan ko'p kelmagan o'quvchi paydo bo'lganda telefoningizga xabar kelsinmi?</span><button class="btn" id="pushOn">Bildirishnomani yoqish</button></div>`}
 async function longHtml(){let D;try{D=await load()}catch(e){return `<div class="card"><p class="mut">${miss(e)}</p></div>`}
  const n0=D.filter(r=>!r.calls).length,ok=D.filter(r=>r.last_call_result=='gaplashildi').length,na=D.filter(r=>r.calls&&r.last_call_result!='gaplashildi').length,f=S.lkF||'all';
  const cls=[...new Map(D.map(r=>[r.class_id,r.class_name])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'uz',{numeric:true}));
@@ -87,7 +109,7 @@ async function longHtml(){let D;try{D=await load()}catch(e){return `<div class="
   <div class="lk-kpi">${kp('all',D.length,"jami o'quvchi",'#1a5cff')}${kp('none',n0,"qo'ng'iroq qilinmagan",'#e03131')}${kp('ok',ok,'gaplashildi','#12a150')}${kp('na',na,"javob yo'q / raqam xato",'#e8590c')}</div>
   <div class="lk-bar"><input type="search" class="fld" id="lkQ" placeholder="Ism, sinf yoki telefon bo'yicha qidirish" value="${esc(S.lkQ||'')}">
   <select class="fld" id="lkC"><option value="">Barcha sinflar</option>${cls.map(([id,n])=>`<option value="${id}"${id==S.lkC?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
-  <div id="lkBox">${listHtml()}</div></div>`}
+  <div id="lkBox">${listHtml()}</div></div>${MAINA()&&!DAV()?await staffCard():''}`}
 const repaint=()=>{const b=$('lkBox');if(b)b.innerHTML=listHtml()};
 
 // ---- Oynalar: natija yozish va tarix ----
@@ -113,6 +135,7 @@ function pdf(){const L=rows();if(!L.length){flash("Ro'yxat bo'sh");return}
 
 // ---- Hodisalar ----
 document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('#lkOut')){signOut();return}
  const c=t.closest('[data-lkc]');if(c){const sid=c.dataset.lkc,o=document.querySelector('.lk-ov');if(o)o.remove();if(canW())setTimeout(()=>resultModal(sid),700);return}
  const w=t.closest('[data-lkw]');if(w){const o=document.querySelector('.lk-ov');if(o)o.remove();resultModal(w.dataset.lkw);return}
  const h=t.closest('[data-lkh]');if(h){histModal(h.dataset.lkh);return}
@@ -121,6 +144,21 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.closest('#lkPdf'))pdf()});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='lkMin'){S.lkMin=+t.value;rer()}else if(t.id=='lkC'){S.lkC=t.value?+t.value:'';repaint()}});
 document.addEventListener('input',e=>{if(e.target.id=='lkQ'){S.lkQ=e.target.value;repaint()}});
+
+// ---- Mas'ul xodimni biriktirish (bosh admin) ----
+document.addEventListener('click',async e=>{const t=e.target.closest('.lk-pw,#lkadd');if(!t||!MAINA())return;
+ if(t.classList.contains('lk-pw')){const pw=prompt('Yangi parol (kamida 6 belgi):');if(!pw)return;if(pw.trim().length<6){flash("Parol kamida 6 belgidan iborat bo'lsin");return}
+  const{error}=await sb.rpc('admin_set_password',{p_id:t.dataset.u,p_pw:pw.trim()});flash(error?netMsg(error):"✅ Parol yangilandi");return}
+ const n=$('lkn').value.trim(),pn=PE($('lkp').value),pw=$('lkw').value.trim();
+ if(!n||!pn||pw.length<6){flash("Ism, telefon (9 raqam) va kamida 6 belgili parolni kiriting");return}
+ t.disabled=true;try{const tmp=supabase.createClient(API,KEY,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'tmp-davomat'}});
+  const{data,error}=await tmp.auth.signUp({email:EM('o',pn),password:pw});
+  if(error){flash(/registered|exists/i.test(error.message)?"Bu telefon bilan akkaunt allaqachon bor — «Xodimlar va ruxsatlar» bo'limida uni «Davomat mas'uli» qiling":error.message);return}
+  const{error:e2}=await sb.rpc('dav_staff_add',{p_user:data.user.id,p_name:n,p_phone:pn});if(e2){flash(/dav_staff|PGRST202/.test(e2.message||'')?"Avval Supabase'da 32-mas-ul-xodim.sql ni ishga tushiring":netMsg(e2));return}
+  flash(`✅ Xodim biriktirildi: ${n}. Kirish: ${fph(pn)} va parol ${pw}`);rer()}finally{t.disabled=false}});
+document.addEventListener('change',async e=>{const t=e.target;if(!t.classList.contains('lk-act')||!MAINA())return;
+ const{error}=await sb.rpc('dav_staff_set',{p_user:t.dataset.u,p_active:t.checked});if(error){flash(netMsg(error));t.checked=!t.checked;return}
+ t.closest('.lk-sf').classList.toggle('off',!t.checked);flash(t.checked?'✅ Profil yoqildi':"Profil o'chirildi — xodim kira olmaydi")});
 
 // ---- Admin: «Davomat» bo'limiga tab ----
 const _av=absView;
@@ -132,8 +170,10 @@ absView=async function(){const m=S.abM||'bugun';
 
 // ---- «Davomat mas'uli» xodimi: alohida sahifa ----
 const _lm=loadMe;
-loadMe=async function(uid){let p=null;try{const r=await sb.from('profiles').select('role,dav').eq('id',uid).maybeSingle();p=r.error?null:r.data}catch(e){}
+loadMe=async function(uid){let p=null;try{let r=await sb.from('profiles').select('role,dav,dav_active').eq('id',uid).maybeSingle();if(r.error)r=await sb.from('profiles').select('role,dav').eq('id',uid).maybeSingle();p=r.error?null:r.data}catch(e){}
  if(!p||p.role!='teacher'||!p.dav)return _lm.apply(this,arguments);
+ if(p.dav_active===false){$('out').style.display='';document.body.classList.add('in');flash('');const ch=$('chips');if(ch)ch.innerHTML='';
+  $('view').innerHTML=`<div class="card" style="text-align:center;padding:28px 18px"><div class="lk-hi" style="margin:0 auto 10px">${ic('phone')}</div><b style="font-size:19px">Profilingiz vaqtincha o'chirilgan</b><p class="mut" style="margin:8px 0 14px">Davomat mas'uli profili hozir faol emas. Maktab ma'muriyatiga murojaat qiling.</p><button class="btn" id="lkOut">Chiqish</button></div>`;return}
  try{ME=await q(sb.from('profiles').select('*').eq('id',uid).single());CL=await q(sb.from('classes').select('id,name,kind,grp,grade,subject,teacher_name').order('id'))}catch(e){retryView(e);return}
  $('out').style.display='';document.body.classList.add('in');flash('');
  ME._dav=1;ME.perms=[];ME.roles={};ME.subj={};ME.cls=[];S.lkMin=S.lkMin||3;render()};
@@ -141,7 +181,7 @@ const _r=render;
 render=async function(){
  if(DAV()){flush();const tk=++S.rt;const ch=$('chips');if(ch)ch.innerHTML='';document.body.classList.remove('hs-side');
   $('view').innerHTML='<div class="ld"><i class="spin"></i>Yuklanmoqda…</div>';let h='';const t=nowT();
-  try{h=await longHtml()}catch(e){h=`<div class="card"><p class="mut">${esc(netMsg(e))}</p></div>`}
+  try{h=(await pushBar().catch(()=>''))+await longHtml()}catch(e){h=`<div class="card"><p class="mut">${esc(netMsg(e))}</p></div>`}
   if(tk==S.rt)$('view').innerHTML=`<div class="card"><div class="lk-hero"><span class="lk-hi">${ic('phone')}</span><div><b style="font-size:20px">Assalomu alaykum, ${esc(String(ME.full_name||'').split(/\s+/)[1]||ME.full_name||'')}!</b><br><span class="mut">Davomat mas'uli · ${t.wd}, ${t.lbl}</span></div></div>
    <p class="mut" style="margin:10px 0 0">Quyidagi o'quvchilar maktabga ketma-ket ${S.lkMin||3} kun va undan ko'p kelmagan. Har biriga «Qo'ng'iroq qilish» tugmasi orqali ota-onasiga qo'ng'iroq qiling va natijani yozing — ma'muriyat hammasini ko'rib turadi.</p></div>`+h;
   return}
