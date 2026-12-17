@@ -38,6 +38,8 @@ const st=document.createElement('style');st.textContent=`
 .lk-add{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:10px}
 .lk-push{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--ln);border-left:4px solid #f59f00}
 .lk-push.ok{border-left-color:#14803f}.lk-push span{flex:1;min-width:200px}
+.lk-rk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.lk-rc{padding:12px 0;border-bottom:1px dashed var(--ln)}.lk-rc .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .lk-hero{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.lk-hero .i{width:26px;height:26px}
 .lk-hi{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:#fde8e6;color:#c4301f;flex:none}
 @media (max-width:720px){
@@ -97,12 +99,31 @@ async function pushBar(){if(typeof pushOK!='function'||!pushOK())return '';
  if(on)return `<div class="lk-push ok"><span>✅ <b>Bildirishnoma yoqilgan</b> — yangi uzoq kelmagan o'quvchi paydo bo'lganda har kuni 10:30 da xabar keladi.</span><button class="tab" id="pushTest">Sinov</button></div>`;
  if(Notification.permission=='denied')return `<div class="lk-push"><span>🔕 Bildirishnomalar telefon sozlamalarida taqiqlangan. Sozlamalar → ilovalar → brauzer → Bildirishnomalar → ruxsat bering, so'ng sahifani yangilang.</span></div>`;
  return `<div class="lk-push"><span>🔔 Yangi 3 kun va undan ko'p kelmagan o'quvchi paydo bo'lganda telefoningizga xabar kelsinmi?</span><button class="btn" id="pushOn">Bildirishnomani yoqish</button></div>`}
-async function longHtml(){let D;try{D=await load()}catch(e){return `<div class="card"><p class="mut">${miss(e)}</p></div>`}
+// ---- Hisobot: kunlik / haftalik qo'ng'iroqlar (sabablar bilan) ----
+const lkTabs=()=>`<div class="lk-tabs" style="margin:0 0 10px"><button class="tab ${S.lkT!='rep'?'on':''}" data-lkt="list">${ic('phone')}Ro'yxat</button><button class="tab ${S.lkT=='rep'?'on':''}" data-lkt="rep">${ic('doc')}Hisobot (kunlik / haftalik)</button></div>`;
+const weekOf=d=>{const t=new Date(d+'T00:00:00Z'),wd=(t.getUTCDay()+6)%7,m=new Date(t.getTime()-wd*864e5),e=new Date(m.getTime()+6*864e5),f=x=>x.toISOString().slice(0,10);return[f(m),f(e)]};
+const fdl=d=>{const[y,m,x]=String(d).split('-');return `${+x}-${MON[+m-1]} ${y}`};
+async function repHtml(){S.lkK=S.lkK||'day';S.lkRd=S.lkRd||nowT().d;const[a,b]=S.lkK=='week'?weekOf(S.lkRd):[S.lkRd,S.lkRd];let R;
+ try{const r=await sb.rpc('abs_report',{p_from:a,p_to:b});if(r.error)throw r.error;R=r.data||[]}
+ catch(e){return lkTabs()+`<div class="card"><p class="mut">${/abs_report|PGRST202|schema cache/.test((e.message||'')+(e.code||''))?"Hisobot uchun Supabase'da <b>33-qongiroq-hisobot.sql</b> ni ishga tushiring (yurt/sql sahifasi).":esc(netMsg(e))}</p></div>`}
+ S.lkR=R;S.lkRp=[a,b];const cnt=k=>R.filter(x=>x.result==k).length,per=S.lkK=='week'?fdl(a)+' — '+fdl(b):fdl(a);
+ return lkTabs()+`<div class="card"><div class="lk-rk"><button class="tab ${S.lkK!='week'?'on':''}" data-lkk="day">Kunlik</button><button class="tab ${S.lkK=='week'?'on':''}" data-lkk="week">Haftalik</button><input type="date" class="fld" id="lkrd" value="${S.lkRd}" max="${nowT().d}" style="margin-left:auto;width:auto"></div>
+ <p class="mut" style="margin:8px 0 0">${per}</p>
+ <div class="lk-kpi"><button style="--k:#1a5cff;cursor:default"><b>${R.length}</b><span>qo'ng'iroq</span></button><button style="--k:#12a150;cursor:default"><b>${cnt('gaplashildi')}</b><span>gaplashildi</span></button><button style="--k:#e8590c;cursor:default"><b>${cnt('javobsiz')+cnt('notogri')}</b><span>javob yo'q / raqam xato</span></button><button style="--k:#7048e8;cursor:default"><b>${R.filter(x=>x.note).length}</b><span>sabab yozilgan</span></button></div>
+ ${R.length?R.map(x=>{const[c,t]=RES[x.result]||['bad',x.result];return `<div class="lk-rc"><div class="top"><b>${esc(x.full_name)}</b><span class="mut">${esc(x.class_name)}</span><span class="mut" style="margin-left:auto">${fdt(x.called_at)}</span></div>
+  <div class="top"><span class="lk-st ${c}">${t}</span><span class="mut">${x.by_name?esc(x.by_name):''}${x.days_absent?` · ${x.days_absent} kun kelmagan`:''}${x.phone?' · '+fph(x.phone):''}</span></div>${x.note?`<div style="margin-top:4px"><b>Sabab:</b> ${esc(x.note)}</div>`:''}</div>`}).join('')
+  :`<p class="mut" style="margin:12px 0 0">Bu davrda qo'ng'iroq yozilmagan.</p>`}
+ ${R.length?`<div class="top" style="margin-top:12px"><button class="tab" id="lkrpdf">${ic('printer')}PDF yuklash (sabablar bilan)</button></div>`:''}</div>`}
+function repPdf(){const R=S.lkR||[],[a,b]=S.lkRp||[nowT().d,nowT().d];if(!R.length)return;const per=a==b?fdl(a):fdl(a)+' — '+fdl(b),cnt=k=>R.filter(x=>x.result==k).length;
+ printDoc("Qo'ng'iroq hisoboti — "+per,`<h2>O'quvchilar bilan bog'lanish hisoboti — ${per}</h2><p class="m">Jami qo'ng'iroq: ${R.length} · gaplashildi: ${cnt('gaplashildi')} · javob bermadi: ${cnt('javobsiz')} · raqam noto'g'ri: ${cnt('notogri')} · sabab yozilgan: ${R.filter(x=>x.note).length}</p>
+ <table><tr><th style="width:26px">№</th><th>Vaqt</th><th>Sinf</th><th>O'quvchi</th><th>Telefon</th><th>Xodim</th><th>Natija</th><th>Kelmagan</th><th>Sabab</th></tr>
+ ${R.map((x,i)=>`<tr><td class="n">${i+1}</td><td>${fdt(x.called_at)}</td><td>${esc(x.class_name)}</td><td>${esc(x.full_name)}</td><td>${x.phone?fph(x.phone):'—'}</td><td>${esc(x.by_name||'')}</td><td>${(RES[x.result]||['',x.result])[1]}</td><td>${x.days_absent?x.days_absent+' kun':'—'}</td><td>${esc(x.note||'')||'—'}</td></tr>`).join('')}</table>`)}
+async function longHtml(){if(S.lkT=='rep')return await repHtml();let D;try{D=await load()}catch(e){return `<div class="card"><p class="mut">${miss(e)}</p></div>`}
  const n0=D.filter(r=>!r.calls).length,ok=D.filter(r=>r.last_call_result=='gaplashildi').length,na=D.filter(r=>r.calls&&r.last_call_result!='gaplashildi').length,f=S.lkF||'all';
  const cls=[...new Map(D.map(r=>[r.class_id,r.class_name])).entries()].sort((a,b)=>String(a[1]).localeCompare(String(b[1]),'uz',{numeric:true}));
  if(S.lkC&&!cls.some(c=>c[0]==S.lkC))S.lkC='';
  const kp=(k,n,t,c)=>`<button class="${f==k?'on':''}" data-lkf="${k}" style="--k:${c}"><b>${n}</b><span>${t}</span></button>`;
- return `<div class="card"><div class="lk-bar"><b style="margin-right:auto">${ic('userx')}Uzoq kelmagan o'quvchilar</b>
+ return lkTabs()+`<div class="card"><div class="lk-bar"><b style="margin-right:auto">${ic('userx')}Uzoq kelmagan o'quvchilar</b>
   <select class="fld" id="lkMin" aria-label="Necha kun">${[3,4,5,7,10].map(n=>`<option value="${n}"${n==S.lkMin?' selected':''}>ketma-ket ${n} kun va undan ko'p</option>`).join('')}</select>
   <button class="tab" id="lkPdf">${ic('printer')}PDF</button></div>
   <p class="mut" style="margin:8px 0 0">Oxirgi marta kelgan kunidan keyin ketma-ket kelmagan kunlar (davomat belgilangan maktab kunlari; sababli kunlar ham kiradi). «Qo'ng'iroq qilish» ni bosing — gaplashgach natijani yozing.</p>
@@ -142,6 +163,11 @@ document.addEventListener('click',e=>{const t=e.target;
  const f=t.closest('[data-lkf]');if(f){S.lkF=f.dataset.lkf;document.querySelectorAll('[data-lkf]').forEach(x=>x.classList.toggle('on',x==f));repaint();return}
  const m=t.closest('[data-abm]');if(m){S.abM=m.dataset.abm;rer();return}
  if(t.closest('#lkPdf'))pdf()});
+document.addEventListener('click',e=>{const t=e.target;
+ const k=t.closest('[data-lkt]');if(k){S.lkT=k.dataset.lkt;rer();return}
+ const w=t.closest('[data-lkk]');if(w){S.lkK=w.dataset.lkk;rer();return}
+ if(t.closest('#lkrpdf'))repPdf()});
+document.addEventListener('change',e=>{if(e.target.id=='lkrd'&&e.target.value){S.lkRd=e.target.value;rer()}});
 document.addEventListener('change',e=>{const t=e.target;if(t.id=='lkMin'){S.lkMin=+t.value;rer()}else if(t.id=='lkC'){S.lkC=t.value?+t.value:'';repaint()}});
 document.addEventListener('input',e=>{if(e.target.id=='lkQ'){S.lkQ=e.target.value;repaint()}});
 

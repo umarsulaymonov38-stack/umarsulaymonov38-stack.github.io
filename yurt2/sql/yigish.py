@@ -56,7 +56,7 @@ b18 = oqi('yurt/sql/18-ibn-sino-va-guruhlar.sql')
 qosh("yurt/sql/18 — o'quvchilar reytingi va davomatsiz guruhlar (Yurt School sinflari qismi kirmaydi)",
      bolim(b18, "-- ---------- 3) Maktab bo'yicha o'quvchilar reytingi", '-- Natija'))
 
-for f in ['19-parol-va-xodimlar.sql', '20-boshlangich-fan-guruhlari.sql', '21-ustoz-farzandlari.sql', '23-sport-yoq-1-sinf.sql', '24-ball-yuksalishdek.sql', '27-platformani-toxtatish.sql', '28-tanga-tizimi.sql', '29-fan-hisobot.sql', '30-qatiy-rejim.sql', '31-uzoq-kelmaganlar.sql', '32-mas-ul-xodim.sql']:
+for f in ['19-parol-va-xodimlar.sql', '20-boshlangich-fan-guruhlari.sql', '21-ustoz-farzandlari.sql', '23-sport-yoq-1-sinf.sql', '24-ball-yuksalishdek.sql', '27-platformani-toxtatish.sql', '28-tanga-tizimi.sql', '29-fan-hisobot.sql', '30-qatiy-rejim.sql', '31-uzoq-kelmaganlar.sql', '32-mas-ul-xodim.sql', '33-qongiroq-hisobot.sql']:
     qosh('yurt/sql/' + f, oqi('yurt/sql/' + f))
 
 BOSH = """-- =====================================================================================
