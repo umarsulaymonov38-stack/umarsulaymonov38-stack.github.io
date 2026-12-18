@@ -1,0 +1,163 @@
+1
+00:00:00,500 --> 00:00:08,337
+Salom! Bu videoda ota-ona parolini unutganda uni xavfsiz tiklab berish tizimi bilan tanishasiz.
+
+2
+00:00:11,370 --> 00:00:16,467
+Ota-ona platformaga telefon raqami va paroli bilan kiradi.
+
+3
+00:00:16,867 --> 00:00:24,037
+Parol esdan chiqsa, tizim «Telefon yoki parol noto'g'ri» deydi va kirish yopiq qoladi.
+
+4
+00:00:24,437 --> 00:00:32,719
+Parolni boshqa odamga aytish yoki yozib berish — xavfsiz emas. Buning o'rniga maxsus tizim yaratildi.
+
+5
+00:00:33,885 --> 00:00:37,056
+Yangi tizim uch qadamdan iborat.
+
+6
+00:00:37,056 --> 00:00:44,300
+Birinchi qadam: ota-ona kirish oynasida «Parolni unutdingizmi?» orqali so'rov yuboradi.
+
+7
+00:00:44,300 --> 00:00:53,396
+Ikkinchi qadam: koordinator — ya'ni sinf rahbari — ota-ona shaxsini tasdiqlab, 6 xonali bir martalik kod beradi.
+
+8
+00:00:53,396 --> 00:00:58,863
+Uchinchi qadam: ota-ona shu kod bilan o'zi yangi parol qo'yadi.
+
+9
+00:00:58,863 --> 00:01:06,033
+Eng muhimi: koordinator ham, administrator ham ota-ona parolini bilmaydi va ko'rmaydi.
+
+10
+00:01:08,067 --> 00:01:14,422
+1-qadam. Ota-ona kirish oynasida «Parolni unutdingizmi?» havolasini bosadi.
+
+11
+00:01:14,822 --> 00:01:22,585
+Telefon raqamini yozadi. Bu — maktabda o'quvchiga biriktirilgan ota-ona raqami bo'lishi kerak.
+
+12
+00:01:22,985 --> 00:01:29,267
+«So'rov yuborish» tugmasi bilan so'rov darhol sinf rahbariga yetib boradi.
+
+13
+00:01:29,267 --> 00:01:34,881
+Endi ota-ona koordinatorning qo'ng'irog'ini yoki xabarini kutadi.
+
+14
+00:01:36,915 --> 00:01:44,900
+2-qadam. Koordinator o'z sahifasini ochadi. Bosh sahifada «Login va parollar» kartochkasi turadi.
+
+15
+00:01:44,900 --> 00:01:50,885
+Kartochkada nechta oila va nechta so'rov kutayotgani darrov ko'rinadi.
+
+16
+00:01:51,285 --> 00:01:57,493
+«Parolni tiklash» tugmasi sinfingizdagi barcha oilalar ro'yxatini ochadi.
+
+17
+00:01:57,493 --> 00:02:04,219
+Har bir oila uchun telefon raqam — bu uning logini — va holat belgisi ko'rinadi.
+
+18
+00:02:04,219 --> 00:02:10,722
+Holatlar: «Faol», «Ro'yxatdan o'tmagan», «Kod berilgan» va «So'rov yuborgan».
+
+19
+00:02:10,722 --> 00:02:17,744
+So'rov yuborgan oilalar ro'yxatning eng tepasida turadi — avval ularga javob bering.
+
+20
+00:02:18,144 --> 00:02:22,870
+Oilaning yonidagi «Parolni tiklash» tugmasini bosing.
+
+21
+00:02:22,870 --> 00:02:31,448
+Xavfsizlik uchun avval ota-ona shaxsini tasdiqlaysiz: u bilan telefonda gaplashing yoki maktabda ko'ring.
+
+22
+00:02:31,448 --> 00:02:37,137
+Belgini qo'yganingizdan keyingina «Kod yaratish» tugmasi ochiladi.
+
+23
+00:02:37,537 --> 00:02:44,781
+Tayyor! Ekranda 6 xonali kod chiqadi. Kod faqat hozir ko'rinadi va 24 soat amal qiladi.
+
+24
+00:02:44,781 --> 00:02:52,693
+Kodni ota-onaga ayting yoki «Nusxalash», SMS, Telegram tugmalari orqali tayyor xabarni yuboring.
+
+25
+00:02:52,693 --> 00:02:59,344
+Oyna yopilgach kodni qayta ko'rib bo'lmaydi. Kerak bo'lsa, «Yangi kod» berasiz.
+
+26
+00:03:01,378 --> 00:03:10,919
+3-qadam. Koordinatordan kodni olgach, ota-ona yana «Parolni unutdingizmi?» ni bosib, «Menda kod bor» bo'limini ochadi.
+
+27
+00:03:11,319 --> 00:03:19,156
+Telefon raqami, koordinatordan olgan 6 xonali kod va o'zi o'ylab topgan yangi parolni kiritadi.
+
+28
+00:03:19,156 --> 00:03:26,474
+Parol xato bo'lmasligi uchun ikki marta yoziladi. Xohlasa, parolni ko'rsatib tekshiradi.
+
+29
+00:03:26,874 --> 00:03:34,563
+«Parolni yangilash va kirish» ni bosadi — parol yangilanadi va ota-ona darhol tizimga kiradi.
+
+30
+00:03:34,563 --> 00:03:41,956
+Yangi parolni faqat ota-onaning o'zi biladi. Koordinator ham, administrator ham bilmaydi.
+
+31
+00:03:45,722 --> 00:03:54,374
+Qo'shimcha imkoniyatlar. Oila hali ro'yxatdan o'tmagan bo'lsa, «Yo'riqnoma» tugmasi tayyor xabarni beradi.
+
+32
+00:03:54,374 --> 00:04:00,730
+Parolni siz bermaysiz — ota-ona ro'yxatdan o'tib, o'zi parol o'ylab topadi.
+
+33
+00:04:01,130 --> 00:04:09,041
+Kod adashib berilsa yoki telefon begonaga tushsa, «Bekor qilish» tugmasi kodni darrov o'chiradi.
+
+34
+00:04:09,441 --> 00:04:17,870
+«Jurnal» bo'limida har bir amal yoziladi: kim, kimga, qachon kod bergan va ota-ona parolni yangiladimi.
+
+35
+00:04:19,037 --> 00:04:21,985
+Tizim ishonchli himoyalangan.
+
+36
+00:04:21,985 --> 00:04:27,822
+Parol hech kimga ochiq ko'rinmaydi: faqat bir martalik kod beriladi.
+
+37
+00:04:27,822 --> 00:04:32,030
+Kod 24 soat amal qiladi va bir marta ishlaydi.
+
+38
+00:04:32,030 --> 00:04:37,274
+Besh marta noto'g'ri kiritilsa, kod avtomatik bekor bo'ladi.
+
+39
+00:04:37,274 --> 00:04:43,556
+Koordinator faqat o'z sinfi oilalarini ko'radi va faqat ularga kod beradi.
+
+40
+00:04:43,556 --> 00:04:49,837
+Har bir amal jurnalga yoziladi; kunlik limit suiiste'molning oldini oladi.
+
+41
+00:04:51,004 --> 00:05:00,989
+Parolni tiklash endi tez, xavfsiz va ota-onaning o'z qo'lida. Savollar bo'lsa, maktab ma'muriyatiga murojaat qiling. Rahmat!
